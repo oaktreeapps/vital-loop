@@ -60,7 +60,7 @@ final TrackingFlow nutritionFlow = TrackingFlow(
   ]),
 );
 
-/// The basic components plus [nutritionCustomItems].
+/// The basic catalog, and VitalLoop's own with [nutritionCustomItems].
 ///
-/// A shortcut for [TrackingFlow.catalog] of [nutritionFlow].
-CatalogImplementation get nutritionCatalog => nutritionFlow.catalog;
+/// A shortcut for [TrackingFlow.catalogs] of [nutritionFlow].
+List<CatalogImplementation> get nutritionCatalogs => nutritionFlow.catalogs;

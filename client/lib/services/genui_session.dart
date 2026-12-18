@@ -36,24 +36,27 @@ final String a2uiVersion = A2uiProtocolVersion.v1_0.jsonValue;
 /// request.
 class GenUiSession extends ChangeNotifier {
   /// Creates a session that talks to the backend through [transport] and
-  /// renders its screens with the components in [catalog].
+  /// renders its screens with the components in [catalogs]. The first is
+  /// the one the backend creates its surfaces with; a component of another
+  /// names its catalog.
   ///
   /// The session starts listening right away; call [sendMessage] to start
   /// the flow.
   GenUiSession({
     required Transport transport,
-    required CatalogImplementation catalog,
+    required List<CatalogImplementation> catalogs,
   }) : _transport = transport,
        processor = MessageProcessor<ComponentImplementation>(
-         catalogs: [catalog],
+         catalogs: catalogs,
          defaultVersion: A2uiProtocolVersion.v1_0,
          // A message the app can't use is reported (see [_onRendererError])
          // instead of thrown.
          reportErrorsOnly: true,
        ) {
     _logger.info(
-      'created with ${catalog.components.length} catalog components '
-      '→ ${transport.runtimeType} + MessageProcessor',
+      'created with ${componentCount(catalogs)} components in '
+      '${catalogs.length} catalogs → ${transport.runtimeType} + '
+      'MessageProcessor',
     );
     _init();
   }
@@ -389,3 +392,7 @@ typedef UserAction = ({String name, Map<String, Object?> context});
 /// The name and context values of [action], a tap that a surface reports.
 UserAction userActionFrom(A2uiRendererAction action) =>
     (name: action.name, context: Map<String, Object?>.of(action.context));
+
+/// How many components [catalogs] hold together, for the logs.
+int componentCount(List<CatalogImplementation> catalogs) =>
+    catalogs.fold(0, (count, catalog) => count + catalog.components.length);

@@ -27,7 +27,7 @@
     "version": "1.0",
     "createSurface": {
       "surfaceId": "medication_step_1_name",
-      "catalogId": "https://github.com/oaktreeapps/vital-loop/catalogs/v1_0/catalog.json",
+      "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
       "metadata": {
         "extensions": {
           "vitalloopTheme": {
@@ -199,6 +199,7 @@
         {
           "id": "tip_icon",
           "component": "IconBadge",
+          "@catalogId": "https://github.com/oaktreeapps/vital-loop/catalogs/v1_0/catalog.json",
           "name": "lightbulb",
           "color": "#8A5A2B",
           "background": "#F4F0EA",
@@ -222,6 +223,7 @@
               "context": {
                 "medicineName": {
                   "@call": "formatString",
+                  "catalogId": "https://github.com/oaktreeapps/vital-loop/catalogs/v1_0/catalog.json",
                   "args": {
                     "value": "${pluralize(value:${count(value:${/medicineOther})}, zero:${/medicineChoice/0}, other:${/medicineOther})}"
                   }
@@ -236,6 +238,7 @@
                 "args": {
                   "value": {
                     "@call": "formatString",
+                    "catalogId": "https://github.com/oaktreeapps/vital-loop/catalogs/v1_0/catalog.json",
                     "args": {
                       "value": "${count(value:${/medicineChoice})}${/medicineOther}"
                     }

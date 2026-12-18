@@ -30,13 +30,13 @@ import 'package:vitalloop/catalog/vitalloop_catalog.dart';
 )
 _surface(Object? value, Map<String, Object?> data) {
   final processor = MessageProcessor<ComponentImplementation>(
-    catalogs: [vitalLoopCatalog(strict: true)],
+    catalogs: vitalLoopCatalogs(strict: true),
     validationConfig: ValidationConfig.strict,
   );
   processor.processMessages([
     {
       'version': '1.0',
-      'createSurface': {'surfaceId': 's', 'catalogId': vitalLoopCatalogId},
+      'createSurface': {'surfaceId': 's', 'catalogId': basicCatalogId},
     },
     {
       'version': '1.0',
@@ -70,12 +70,32 @@ Object? _text(NodeResolver<ComponentImplementation> resolver) =>
 Object? format(String template, [Map<String, Object?> data = const {}]) {
   final (_, NodeResolver<ComponentImplementation> resolver) = _surface({
     '@call': 'formatString',
+    // VitalLoop's catalog: a function inside ${...} is looked for in the
+    // catalog of the call that holds the expression, and `count` is there.
+    'catalogId': vitalLoopCatalogId,
     'args': {'value': template},
   }, data);
   return _text(resolver);
 }
 
 void main() {
+  test('count is in VitalLoop\'s catalog, not in the basic one', () {
+    const template = r'${count(value:${/notes})} / 280';
+    // A formatString of the basic catalog finds no count there.
+    final (_, NodeResolver<ComponentImplementation> resolver) = _surface(
+      {
+        '@call': 'formatString',
+        'args': {'value': template},
+      },
+      {'notes': 'Hi'},
+    );
+    // The count stays empty (the text reads " / 280"): the server writes
+    // the catalog on such a call for that reason (catalogs.py).
+    expect(_text(resolver), isNot('2 / 280'));
+    // One that names VitalLoop's catalog does.
+    expect(format(template, {'notes': 'Hi'}), '2 / 280');
+  });
+
   test('count gives the length of text, lists and maps', () {
     expect(
       format(r'${count(value:${/notes})} / 280', {'notes': 'Hi'}),
@@ -140,6 +160,7 @@ void main() {
         'args': {
           'value': {
             '@call': 'count',
+            'catalogId': vitalLoopCatalogId,
             'args': {
               'value': {'@path': '/descriptions/Vitamin D'},
             },
@@ -192,6 +213,7 @@ void main() {
     ) = _surface(
       {
         '@call': 'formatString',
+        'catalogId': vitalLoopCatalogId,
         'args': {'value': r'${count(value:${/notes})} / 280'},
       },
       {'notes': ''},
@@ -208,6 +230,7 @@ void main() {
         'args': {
           'value': {
             '@call': 'formatString',
+            'catalogId': vitalLoopCatalogId,
             'args': {'value': r'${count(value:${/picked})}|${/typed}'},
           },
           'pattern': r'^(?!0\|\s*$)',

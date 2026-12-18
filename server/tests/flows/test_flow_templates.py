@@ -21,11 +21,14 @@ Run from server/:  .venv/bin/python -m unittest -v
 import json
 import unittest
 
+from catalogs import BASIC_CATALOG_ID
+from catalogs import CUSTOM_CATALOG_ID
+from catalogs import custom_component_types
+from catalogs import name_catalogs
 from screens import FLOWS_DIR
 from screens import list_flows
 from screens import load_screens
 from streaming import A2UI_VERSION
-from streaming import CATALOG_ID
 
 
 class FlowTemplatesTest(unittest.TestCase):
@@ -79,7 +82,8 @@ class A2uiVersionTest(unittest.TestCase):
     """Every screen is written in A2UI v1.0."""
 
     def test_every_message_is_a_v1_0_message(self):
-        """Each message says version 1.0 and names the app's catalog."""
+        """Each message says version 1.0; a screen starts from the basic
+        catalog."""
         for flow in list_flows():
             for route, screen in load_screens(flow).items():
                 for message in json.loads(screen):
@@ -87,7 +91,27 @@ class A2uiVersionTest(unittest.TestCase):
                     self.assertEqual(message["version"], A2UI_VERSION, where)
                     if "createSurface" in message:
                         catalog_id = message["createSurface"]["catalogId"]
-                        self.assertEqual(catalog_id, CATALOG_ID, where)
+                        self.assertEqual(catalog_id, BASIC_CATALOG_ID, where)
+
+    def test_the_apps_own_components_and_calls_name_their_catalog(self):
+        """A component of VitalLoop's catalog carries "@catalogId", and a
+        call that uses "count" carries "catalogId"; nothing else does.
+
+        name_catalogs() writes exactly these ids, so a template it leaves
+        unchanged has all of them and no other.
+        """
+        self.assertIn("IconBadge", custom_component_types())
+        self.assertIn("BloodPressureInput", custom_component_types())
+        self.assertNotIn("Text", custom_component_types())
+        for flow in list_flows():
+            for route, screen in load_screens(flow).items():
+                messages = json.loads(screen)
+                where = f"{flow} → {route}"
+                self.assertEqual(name_catalogs(messages), messages, where)
+                for owner, catalog_id in _named_catalogs(messages):
+                    self.assertEqual(
+                        catalog_id, CUSTOM_CATALOG_ID, f"{where}: {owner}"
+                    )
 
     def test_bindings_and_calls_use_the_v1_0_keys(self):
         """Bindings are {"@path"}, calls {"@call"} without a returnType.
@@ -132,6 +156,21 @@ class A2uiVersionTest(unittest.TestCase):
         # The flows do validate: without this, a rename that dropped every
         # rule would pass the test above.
         self.assertGreaterEqual(checked, 10)
+
+
+def _named_catalogs(node):
+    """Yields (what, catalog id) for each component and function call in
+    [node] that names a catalog."""
+    if isinstance(node, list):
+        for item in node:
+            yield from _named_catalogs(item)
+    elif isinstance(node, dict):
+        if "@catalogId" in node:
+            yield f"component {node.get('id')}", node["@catalogId"]
+        if "@call" in node and "catalogId" in node:
+            yield f"call {node['@call']}", node["catalogId"]
+        for value in node.values():
+            yield from _named_catalogs(value)
 
 
 def _v0_9_leftovers(node):

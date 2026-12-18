@@ -76,7 +76,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
   /// Keeps the previews' surfaces, with the basic and every custom component.
   final MessageProcessor<ComponentImplementation> _processor =
       MessageProcessor<ComponentImplementation>(
-        catalogs: [vitalLoopCatalog(customItems: customCatalogItems)],
+        catalogs: vitalLoopCatalogs(customItems: customCatalogItems),
         reportErrorsOnly: true,
       );
 
@@ -114,14 +114,16 @@ class _CatalogScreenState extends State<CatalogScreen> {
           'version': a2uiVersion,
           'createSurface': {
             'surfaceId': _surfaceId(item),
-            'catalogId': vitalLoopCatalogId,
+            'catalogId': basicCatalogId,
           },
         },
         {
           'version': a2uiVersion,
           'updateComponents': {
             'surfaceId': _surfaceId(item),
-            'components': components,
+            // The example shows the component; where it comes from is added
+            // here, as the server's screens have it.
+            'components': inVitalLoopCatalog(components, customCatalogItems),
           },
         },
       ]);

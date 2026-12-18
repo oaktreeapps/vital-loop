@@ -89,9 +89,10 @@ lib/
     genui_session.dart       Connects a Transport to a2ui_core's MessageProcessor
     pdf_report_builder.dart  Builds the daily report PDF
   flows/                     One file per flow: its TrackingFlow and catalog
-  catalog/                   VitalLoop's A2UI v1.0 catalog
-    vitalloop_catalog.dart   The catalog: a2ui_flutter's basic components and
-                             functions, plus the app's own
+  catalog/                   The A2UI v1.0 catalogs a screen mixes
+    vitalloop_catalog.dart   The two catalogs: the A2UI basic one
+                             (a2ui_flutter's components and functions), and
+                             VitalLoop's own (the app's components, `count`)
     shared/                  Used by several components: catalog_item.dart
                              (what a component is), count_function.dart
                              (the app's one extra function), data_binding.dart

@@ -7,9 +7,10 @@ an [ADK](https://google.github.io/adk-docs/) agent served over
 [A2A](https://a2a-protocol.org/), answering each request with
 [A2UI](https://a2ui.org/) JSON that the Flutter app renders with
 `a2ui_flutter`. The screens follow the
-[A2UI v1.0 specification](https://a2ui.org/specification/v1.0-a2ui/) and use
-VitalLoop's catalog (`CATALOG_ID` in `streaming.py`): the A2UI v1.0 basic
-catalog plus the app's own components and one function, `count`.
+[A2UI v1.0 specification](https://a2ui.org/specification/v1.0-a2ui/) and mix
+two catalogs (`catalogs.py`): the A2UI v1.0 basic catalog, which every
+screen is created with, and VitalLoop's own, with the app's components and
+one function, `count`.
 
 A few things to know when writing a screen:
 
@@ -20,6 +21,15 @@ A few things to know when writing a screen:
 - In a `${...}` expression, quoted text is literal: pass a value as
   `${/key}`, not `'${/key}'`. `count(value:...)` gives the length of a text
   or list; the basic `length` only checks one.
+- One of the app's own components names its catalog,
+  `"@catalogId": "<CUSTOM_CATALOG_ID>"`, right after `"component"`. A call
+  that uses `count`, also inside a `${...}` expression of its arguments, names
+  it with `"catalogId"`, right after `"@call"`. A basic component or call
+  names none. Gemini never reads or writes these ids: the server takes them
+  out of the templates it shows Gemini and writes them on its reply, by the
+  same rule (`template_for_llm` and `name_catalogs` in `catalogs.py`). To
+  add a custom component, mark it once in a template; the server learns its
+  type from there.
 - A Button's validation rules are its `@checks`. Like `@catalogId`,
   `@metadata` and `@accessibility`, the key carries an `@` in v1.0 (the
   specification renamed it from `checks` on 11 November 2026; `a2ui_core`
@@ -47,6 +57,8 @@ which file does each one, and every file's docstring says where it fits.
   every complete part into a partial screen, so the app builds the screen live
   (sent as A2A `working` updates; the full screen ends the request).
 - `screens.py`: loads a flow's templates (`flow.json`, shared screens, `$include`).
+- `catalogs.py`: the ids of the two catalogs, and writing VitalLoop's on the
+  components and calls of a screen before the app gets it.
 - `key_setup.py`: the first-run Gemini API key check the app does (see
   [The Gemini API key](#the-gemini-api-key)).
 - `places.py`: the `search_care_places` tool Gemini calls for the daily
@@ -200,6 +212,7 @@ The tests are in `tests/`, one file per module:
 tests/
   test_agent.py           agent.py: the instruction, parsing replies, $ai parts
   test_agent_executor.py  agent_executor.py: reading the app's requests
+  test_catalogs.py        catalogs.py: the catalog ids on a screen
   test_key_setup.py       key_setup.py: checking and saving the Gemini key
   test_places.py          places.py: the care search and the place check
   test_screens.py         screens.py: finding flows, includes and {{slots}}

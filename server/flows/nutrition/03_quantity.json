@@ -3,7 +3,7 @@
     "version": "1.0",
     "createSurface": {
       "surfaceId": "nutrition_step_3_quantity",
-      "catalogId": "https://github.com/oaktreeapps/vital-loop/catalogs/v1_0/catalog.json",
+      "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
       "metadata": {
         "extensions": {
           "vitalloopTheme": {
@@ -81,6 +81,7 @@
         {
           "id": "meal_tag",
           "component": "IconBadge",
+          "@catalogId": "https://github.com/oaktreeapps/vital-loop/catalogs/v1_0/catalog.json",
           "name": "{{mealIcon}}",
           "label": "{{mealType}}",
           "color": "{{mealColor}}",
@@ -89,9 +90,11 @@
         {
           "id": "foods_tag",
           "component": "IconBadge",
+          "@catalogId": "https://github.com/oaktreeapps/vital-loop/catalogs/v1_0/catalog.json",
           "name": "check",
           "label": {
             "@call": "formatString",
+            "catalogId": "https://github.com/oaktreeapps/vital-loop/catalogs/v1_0/catalog.json",
             "args": {
               "value": "${count(value:${/quantities})} ${pluralize(value:${count(value:${/quantities})}, one:'food', other:'foods')}"
             }
@@ -146,6 +149,7 @@
         {
           "id": "portion_icon",
           "component": "IconBadge",
+          "@catalogId": "https://github.com/oaktreeapps/vital-loop/catalogs/v1_0/catalog.json",
           "name": "dinner",
           "color": "#8A5A2B",
           "background": "#F1EBE0",
@@ -225,6 +229,7 @@
         {
           "id": "tip_icon",
           "component": "IconBadge",
+          "@catalogId": "https://github.com/oaktreeapps/vital-loop/catalogs/v1_0/catalog.json",
           "name": "lightbulb",
           "color": "#8A5A2B",
           "background": "#F4F0EA",

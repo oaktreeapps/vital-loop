@@ -24,9 +24,9 @@ import unittest
 from agent import _next_surface_id
 from agent import parse_a2ui
 from agent import use_examples
+from catalogs import BASIC_CATALOG_ID
 from screens import list_flows
 from screens import load_screens
-from streaming import CATALOG_ID
 from streaming import partial_screen
 from streaming import ScreenStreamer
 from streaming import visible_tree
@@ -199,21 +199,21 @@ class StreamingTest(unittest.TestCase):
                     surface_ids.add(body["surfaceId"])
         self.assertEqual(surface_ids, {"vitals_step_1_readings_2"})
 
-    def test_a_wrong_catalog_id_is_sent_as_the_apps_catalog(self):
-        """A createSurface with a catalog the app lacks gets the app's one."""
+    def test_a_wrong_catalog_id_is_sent_as_the_basic_catalog(self):
+        """A createSurface with a catalog the app lacks gets the basic one."""
         # Gemini once shortened the id, and the app couldn't draw the screen.
         screen = load_screens("daily_summary")["findNearbyCare"]
         screen = screen.replace(
-            CATALOG_ID, "https://github.com/oaktreeapps/v1_0/catalog.json"
+            BASIC_CATALOG_ID, "https://a2ui.org/v1_0/catalog.json"
         )
-        self.assertNotIn(CATALOG_ID, screen)
+        self.assertNotIn(BASIC_CATALOG_ID, screen)
         sent, _ = _stream(screen)
 
         catalog_ids = []
         for message in sent:
             if "createSurface" in message:
                 catalog_ids.append(message["createSurface"]["catalogId"])
-        self.assertEqual(catalog_ids, [CATALOG_ID])
+        self.assertEqual(catalog_ids, [BASIC_CATALOG_ID])
 
 
 if __name__ == "__main__":

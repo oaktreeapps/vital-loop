@@ -19,13 +19,19 @@ import 'package:a2ui_flutter/basic_catalog.dart';
 import 'shared/catalog_item.dart';
 import 'shared/count_function.dart';
 
-/// The id of VitalLoop's A2UI v1.0 catalog. The server puts it in every
-/// `createSurface` (see `CATALOG_ID` in server/streaming.py).
+/// The id of the A2UI v1.0 basic catalog: Text, Row, Button and the other
+/// basic components, with the basic functions. It is the catalog a screen is
+/// created with (`createSurface.catalogId`, see `BASIC_CATALOG_ID` in
+/// server/streaming.py), so a basic component needs to name no catalog.
+const String basicCatalogId = BasicCatalog.v1_0Id;
+
+/// The id of VitalLoop's own A2UI v1.0 catalog: the app's components
+/// (`lib/catalog/`) and its one extra function, `count`.
 ///
-/// In A2UI v1.0 an app defines its own catalog. This one is the A2UI basic
-/// catalog as a2ui_flutter implements it (all of its components and
-/// functions), plus the app's own components (`lib/catalog/`) and its one
-/// extra function, `count`.
+/// A2UI v1.0 lets one screen mix catalogs. A component of this catalog says
+/// so in its JSON, `"@catalogId": "<this id>"`, and so does a function call
+/// that uses `count` (`"catalogId": "<this id>"`); see `CUSTOM_CATALOG_ID`
+/// in server/streaming.py.
 const String vitalLoopCatalogId =
     'https://github.com/oaktreeapps/vital-loop/catalogs/v1_0/catalog.json';
 
@@ -336,21 +342,47 @@ final List<CatalogItem> basicCatalogItems = [
     '''),
 ];
 
-/// The functions the screens can call: the A2UI v1.0 basic catalog's
-/// (`formatString`, `formatDate`, `pluralize`, `required`, `regex`, ...) as
-/// a2ui_core implements them, plus the app's own `count`.
+/// The functions of VitalLoop's catalog: the app's own `count`, and the
+/// A2UI v1.0 basic catalog's (`formatString`, `formatDate`, `pluralize`,
+/// `required`, `regex`, ...) as a2ui_core implements them.
+///
+/// The basic ones are here too because of how A2UI finds a function written
+/// inside a `${...}` expression: in the catalog of the call that holds the
+/// expression. `${count(value:${/notes})} / 280` is the text of a
+/// `formatString`, so that `formatString` must come from the catalog that
+/// has `count`.
 List<FunctionImplementation> vitalLoopFunctions() => [
   ...BasicCatalog.v1_0().functions.values,
   CountFunction(),
 ];
 
-/// VitalLoop's A2UI v1.0 catalog: the [basicCatalogItems] plus [customItems]
-/// (the app's own components a flow's screens use), under
-/// [vitalLoopCatalogId], with the functions the screens call.
+/// The A2UI v1.0 basic catalog, under [basicCatalogId]: a2ui_flutter's
+/// basic components ([basicCatalogItems]) and a2ui_core's basic functions.
 ///
 /// The app checks each component against its forgiving schema
 /// (`CatalogItem.renderedSchema`). With [strict], the catalog checks against
 /// the full schemas instead, as the tests of the server's screens do.
+CatalogImplementation basicUiCatalog({bool strict = false}) =>
+    CatalogImplementation(
+      id: basicCatalogId,
+      schemaId: BasicComponents.api.schemaId,
+      title: BasicComponents.api.title,
+      description: BasicComponents.api.description,
+      protocolVersion: BasicComponents.api.protocolVersion,
+      instructions: BasicComponents.api.instructions,
+      components: [
+        for (final CatalogItem item in basicCatalogItems)
+          strict ? item.strictImplementation : item.implementation,
+      ],
+      functions: BasicCatalog.v1_0().functions.values.toList(),
+      definitions: BasicComponents.api.definitions,
+    );
+
+/// VitalLoop's own A2UI v1.0 catalog, under [vitalLoopCatalogId]:
+/// [customItems] (the app's components a flow's screens use) and
+/// [vitalLoopFunctions].
+///
+/// [strict] as for [basicUiCatalog].
 CatalogImplementation vitalLoopCatalog({
   List<CatalogItem> customItems = const [],
   bool strict = false,
@@ -359,12 +391,43 @@ CatalogImplementation vitalLoopCatalog({
   protocolVersion: A2uiProtocolVersion.v1_0,
   title: 'VitalLoop',
   description:
-      'The components and functions of the VitalLoop health tracker: the '
-      'A2UI basic catalog plus its own inputs, map, list and report.',
+      'The components of the VitalLoop health tracker (its inputs, map, '
+      'list and report) and the function `count`. Used next to the A2UI '
+      'basic catalog.',
   components: [
-    for (final CatalogItem item in [...basicCatalogItems, ...customItems])
+    for (final CatalogItem item in customItems)
       strict ? item.strictImplementation : item.implementation,
   ],
   functions: vitalLoopFunctions(),
   definitions: BasicComponents.api.definitions,
 );
+
+/// The catalogs a screen may mix: the basic catalog, which is the one a
+/// surface is created with, then VitalLoop's own with [customItems].
+List<CatalogImplementation> vitalLoopCatalogs({
+  List<CatalogItem> customItems = const [],
+  bool strict = false,
+}) => [
+  basicUiCatalog(strict: strict),
+  vitalLoopCatalog(customItems: customItems, strict: strict),
+];
+
+/// [components] (an `updateComponents` list) with `"@catalogId":`
+/// [vitalLoopCatalogId] on each component of one of the [customItems], as
+/// the server's screens have it.
+///
+/// For screens the app builds itself, such as the catalog screen's
+/// previews: a component's example shows the component, not which catalog
+/// it comes from.
+List<Map<String, Object?>> inVitalLoopCatalog(
+  List<Map<String, Object?>> components,
+  Iterable<CatalogItem> customItems,
+) {
+  final Set<String> custom = {for (final item in customItems) item.name};
+  return [
+    for (final Map<String, Object?> component in components)
+      custom.contains(component['component'])
+          ? {...component, '@catalogId': vitalLoopCatalogId}
+          : component,
+  ];
+}

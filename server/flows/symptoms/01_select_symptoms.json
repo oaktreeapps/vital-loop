@@ -3,7 +3,7 @@
     "version": "1.0",
     "createSurface": {
       "surfaceId": "symptoms_step_1_select",
-      "catalogId": "https://github.com/oaktreeapps/vital-loop/catalogs/v1_0/catalog.json",
+      "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
       "metadata": {
         "extensions": {
           "vitalloopTheme": {
@@ -194,6 +194,7 @@
                 "args": {
                   "value": {
                     "@call": "formatString",
+                    "catalogId": "https://github.com/oaktreeapps/vital-loop/catalogs/v1_0/catalog.json",
                     "args": {
                       "value": "${count(value:${/symptoms})}|${/otherSymptoms}"
                     }

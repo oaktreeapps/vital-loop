@@ -76,7 +76,10 @@ class _ManualBackend implements Transport {
 void main() {
   test('a request started while one is in flight is ignored', () async {
     final backend = _ManualBackend();
-    final session = GenUiSession(transport: backend, catalog: nutritionCatalog);
+    final session = GenUiSession(
+      transport: backend,
+      catalogs: nutritionCatalogs,
+    );
     addTearDown(session.dispose);
 
     // A rendered surface stays interactive while a request is in flight, so
@@ -96,7 +99,10 @@ void main() {
 
   test('requests run one after another when awaited', () async {
     final backend = _ManualBackend();
-    final session = GenUiSession(transport: backend, catalog: nutritionCatalog);
+    final session = GenUiSession(
+      transport: backend,
+      catalogs: nutritionCatalogs,
+    );
     addTearDown(session.dispose);
 
     final Future<void> first = session.sendMessage('one');
@@ -113,7 +119,10 @@ void main() {
 
   test('an error report is sent to the backend only once', () async {
     final backend = _ManualBackend();
-    final session = GenUiSession(transport: backend, catalog: nutritionCatalog);
+    final session = GenUiSession(
+      transport: backend,
+      catalogs: nutritionCatalogs,
+    );
     addTearDown(session.dispose);
 
     // A surface the app can't draw may report the same error each time it
@@ -143,7 +152,7 @@ void main() {
       final backend = _ManualBackend();
       final session = GenUiSession(
         transport: backend,
-        catalog: nutritionCatalog,
+        catalogs: nutritionCatalogs,
       );
       addTearDown(session.dispose);
 
@@ -178,7 +187,7 @@ void main() {
       final backend = _ManualBackend();
       final session = GenUiSession(
         transport: backend,
-        catalog: nutritionCatalog,
+        catalogs: nutritionCatalogs,
       );
       addTearDown(session.dispose);
       final actions = <UserAction>[];
@@ -187,7 +196,7 @@ void main() {
       backend
         ..send({
           'version': '1.0',
-          'createSurface': {'surfaceId': 's', 'catalogId': vitalLoopCatalogId},
+          'createSurface': {'surfaceId': 's', 'catalogId': basicCatalogId},
         })
         ..send({
           'version': '1.0',
@@ -238,10 +247,11 @@ void main() {
       expect(request['version'], '1.0');
       expect((request['action'] as Map)['name'], 'mealTypeSelected');
       expect((request['action'] as Map)['surfaceId'], 's');
-      // Every request says which A2UI version and catalog the app renders.
+      // Every request says which A2UI version and catalogs the app renders:
+      // the basic one first, then VitalLoop's own.
       expect(backend.lastMetadata['a2uiRendererCapabilities'], {
         '1.0': {
-          'supportedCatalogIds': [vitalLoopCatalogId],
+          'supportedCatalogIds': [basicCatalogId, vitalLoopCatalogId],
         },
       });
       backend.answer();
@@ -276,7 +286,7 @@ void main() {
       final backend = FlakyBackend();
       final session = GenUiSession(
         transport: backend,
-        catalog: nutritionCatalog,
+        catalogs: nutritionCatalogs,
       );
       addTearDown(session.dispose);
 
@@ -290,7 +300,7 @@ void main() {
       final backend = FlakyBackend()..works = true;
       final session = GenUiSession(
         transport: backend,
-        catalog: nutritionCatalog,
+        catalogs: nutritionCatalogs,
       );
 
       final Future<void> request = session.sendMessage('start');

@@ -91,10 +91,10 @@ class _TrackingFlowScreenState extends State<TrackingFlowScreen> {
         widget.transportFor?.call(flow) ??
         BackendTransport(flowName: flow.name);
     _log.info(
-      'TrackingFlowScreen → GenUiSession (${flow.name} catalog, '
-      '${flow.catalog.components.length} components, ${transport.runtimeType})',
+      'TrackingFlowScreen → GenUiSession (${flow.name} catalogs, '
+      '${componentCount(flow.catalogs)} components, ${transport.runtimeType})',
     );
-    _session = GenUiSession(transport: transport, catalog: flow.catalog);
+    _session = GenUiSession(transport: transport, catalogs: flow.catalogs);
     _answers.clear();
     _actionsSub = _session.actions.listen(_onAction);
     _log.info('Kick off flow → sendMessage(start message)');

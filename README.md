@@ -119,9 +119,11 @@ to VitalLoop's colors, spacing, radii and text styles as variables and styles.
 
 The first two families are the A2UI v1.0 basic components, exactly as the
 `a2ui_flutter` package implements them; the rest are custom catalog items.
-Together they form VitalLoop's A2UI v1.0 catalog
-(`client/lib/catalog/vitalloop_catalog.dart`), which also adds one function,
-`count`, to the basic catalog's. The
+They are two catalogs, which A2UI v1.0 lets one screen mix
+(`client/lib/catalog/vitalloop_catalog.dart`): the A2UI basic catalog, which
+every screen is created with, and VitalLoop's own, with the custom
+components and one function, `count`. A custom component says so in its
+JSON (`"@catalogId"`). The
 custom cards share one look defined in `client/lib/catalog/shared/`. A screen can
 only use components from this list, and each custom component's schema
 description is exactly what Gemini reads about it.
