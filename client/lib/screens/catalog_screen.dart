@@ -16,9 +16,9 @@ import 'dart:convert';
 
 import 'package:a2ui_core/a2ui_core.dart';
 import 'package:a2ui_flutter/a2ui_flutter.dart';
-import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:logging/logging.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../catalog/shared/catalog_item.dart';
 import '../catalog/vitalloop_catalog.dart';

@@ -229,7 +229,7 @@
               }
             }
           },
-          "checks": [
+          "@checks": [
             {
               "condition": {
                 "@call": "regex",

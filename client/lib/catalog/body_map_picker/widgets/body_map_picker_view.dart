@@ -14,7 +14,7 @@
 //
 // Modified by Oaktreeapps in 2026.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../models/body_map/body_map.dart';

@@ -258,9 +258,9 @@ void main() {
   );
 
   test('actionMessage is a v1.0 action the backend reads as a tap', () {
-    final message =
-        jsonDecode(actionMessage('findNearbyCare', {'city': 'Austin'}))
-            as Map<String, Object?>;
+    final message = jsonDecode(
+      actionMessage('findNearbyCare', {'city': 'Austin'}),
+    ) as Map<String, Object?>;
     final action = message['action']! as Map<String, Object?>;
     expect(message['version'], '1.0');
     expect(action['name'], 'findNearbyCare');

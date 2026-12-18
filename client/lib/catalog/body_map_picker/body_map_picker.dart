@@ -32,6 +32,7 @@ import 'widgets/body_map_picker_view.dart';
 /// suggest regions that exist.
 final CatalogItem bodyMapPicker = CatalogItem(
   name: 'BodyMapPicker',
+  allowedParents: fullWidthParents,
   dataSchema: S.object(
     description:
         'An anatomical figure which can show front and back. Every region '

@@ -48,6 +48,7 @@ final Schema centerSchema = S.combined(
 /// `selected`.
 final CatalogItem careMap = CatalogItem(
   name: 'CareMap',
+  allowedParents: fullWidthParents,
   dataSchema: S.object(
     description:
         'A map of places to get care (hospitals, clinics, doctors) with a '

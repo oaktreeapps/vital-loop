@@ -12,7 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A small rounded chip with a reading's status, e.g. "Normal" in green.
 class StatusChip extends StatelessWidget {
@@ -44,11 +44,8 @@ class StatusChip extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-          fontSize: 12,
-          fontWeight: FontWeight.w600,
-          color: color,
-        ),
+        style: Theme.of(context).textTheme.bodySmall
+            ?.copyWith(fontSize: 12, fontWeight: FontWeight.w600, color: color),
       ),
     );
   }

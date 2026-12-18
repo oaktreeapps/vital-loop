@@ -14,8 +14,8 @@
 
 // Tests for the dialog that asks before clearing today's log.
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:vitalloop/widgets/dashboard/start_over_dialog.dart';
 
 import '../../support/test_utils.dart';

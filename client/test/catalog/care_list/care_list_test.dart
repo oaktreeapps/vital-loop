@@ -15,8 +15,8 @@
 // Tests for the CareList: a card per place, the empty text, touch sizes,
 // the header, and long names on a small phone.
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:vitalloop/catalog/care_list/widgets/care_list_view.dart';
 import 'package:vitalloop/catalog/shared/widgets/care_place_card.dart';
 import 'package:vitalloop/models/care_place.dart';

@@ -12,9 +12,9 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:logging/logging.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'core/app_logging.dart';
 import 'core/router/app_router.dart';
@@ -83,8 +83,16 @@ class _VitalLoopAppState extends State<VitalLoopApp> {
 
   /// The app's theme. Light only: the dashboard and the screens' JSON
   /// themes use a light, warm palette.
+  ///
+  /// The barrier colors keep the dimming behind dialogs and sheets as it
+  /// was: `package:material_ui` dims less by default (32% black) than
+  /// Flutter's own Material library did (54%).
   static final ThemeData _theme = ThemeData(
     colorScheme: ColorScheme.fromSeed(seedColor: AppColors.primary),
+    dialogTheme: const DialogThemeData(barrierColor: modalBarrierColor),
+    bottomSheetTheme: const BottomSheetThemeData(
+      modalBarrierColor: modalBarrierColor,
+    ),
   );
 
   @override

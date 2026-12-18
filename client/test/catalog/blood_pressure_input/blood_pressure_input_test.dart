@@ -15,9 +15,9 @@
 // Tests for the BloodPressureInput card: the reading and its status, and
 // dragging the systolic and diastolic rulers.
 
-import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:vitalloop/catalog/blood_pressure_input/widgets/blood_pressure_card.dart';
 import 'package:vitalloop/catalog/blood_pressure_input/widgets/ruler_picker.dart';
 import 'package:vitalloop/models/vitals/blood_pressure.dart';

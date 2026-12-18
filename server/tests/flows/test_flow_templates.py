@@ -107,6 +107,32 @@ class A2uiVersionTest(unittest.TestCase):
                         for problem in _v0_9_leftovers(body):
                             self.fail(f"{flow} → {route}: {problem}")
 
+    def test_component_envelope_keys_carry_an_at_sign(self):
+        """A component's checks, catalog id, metadata and accessibility are
+        written "@checks", "@catalogId", "@metadata" and "@accessibility".
+
+        The bare names are the pre-release spelling. A renderer still reads
+        them, but rejects a component that mixes both forms.
+        """
+        bare = {"checks", "catalogId", "metadata", "accessibility"}
+        checked = 0
+        for flow in list_flows():
+            for route, screen in load_screens(flow).items():
+                for message in json.loads(screen):
+                    body = message.get("updateComponents")
+                    if body is None:
+                        continue
+                    for component in body["components"]:
+                        if not isinstance(component, dict):
+                            continue  # A placeholder for a generated list.
+                        used = bare & component.keys()
+                        where = f"{flow} → {route}: {component.get('id')}"
+                        self.assertFalse(used, f"{where} uses {sorted(used)}")
+                        checked += "@checks" in component
+        # The flows do validate: without this, a rename that dropped every
+        # rule would pass the test above.
+        self.assertGreaterEqual(checked, 10)
+
 
 def _v0_9_leftovers(node):
     """Yields what in [node] is still written the A2UI v0.9 way."""

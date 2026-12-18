@@ -28,6 +28,7 @@ import 'widgets/heart_rate_card.dart';
 /// over 100 is high.
 final CatalogItem heartRateInput = CatalogItem(
   name: 'HeartRateInput',
+  allowedParents: fullWidthParents,
   dataSchema: S.object(
     description:
         'Resting heart rate in bpm: A custom catalog widget with heart '

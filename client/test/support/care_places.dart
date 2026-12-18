@@ -15,8 +15,8 @@
 // Helpers for the care nearby tests: a place's JSON as the server sends it,
 // a place made from it, and a scrolling page to show a widget in.
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:vitalloop/models/care_place.dart';
 
 /// A place's JSON as the server sends it; [fields] override its values.

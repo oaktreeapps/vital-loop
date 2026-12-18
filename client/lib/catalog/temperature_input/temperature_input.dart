@@ -29,6 +29,7 @@ import 'widgets/temperature_card.dart';
 /// normal, up to 38.0 elevated, above that a fever.
 final CatalogItem temperatureInput = CatalogItem(
   name: 'TemperatureInput',
+  allowedParents: fullWidthParents,
   dataSchema: S.object(
     description:
         'Body temperature in C: A custom catalog widget with a draggable '

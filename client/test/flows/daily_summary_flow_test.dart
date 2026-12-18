@@ -16,8 +16,8 @@
 // entry, the dashboard shows badges and the "Generate summary" button, and
 // the summary, care nearby and PDF report screens.
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:vitalloop/catalog/care_map/widgets/care_map_view.dart';
 import 'package:vitalloop/catalog/shared/widgets/care_place_card.dart';
 import 'package:vitalloop/flows/vitals_flow.dart';

@@ -18,9 +18,9 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:vitalloop/core/theme/surface_theme.dart';
 
 import '../../support/test_utils.dart';
@@ -30,9 +30,9 @@ void main() {
   late Map<String, Object?> json;
   setUpAll(() {
     GoogleFonts.config.allowRuntimeFetching = false;
-    json =
-        jsonDecode(File('$serverFlowsDir/shared/theme.json').readAsStringSync())
-            as Map<String, Object?>;
+    json = jsonDecode(
+      File('$serverFlowsDir/shared/theme.json').readAsStringSync(),
+    ) as Map<String, Object?>;
   });
 
   test('a light JSON theme stays light on a phone in dark mode', () {
@@ -54,6 +54,8 @@ void main() {
       theme.datePickerTheme.headerBackgroundColor,
       const Color(0xFF2C4A3E),
     );
+    // Behind them the screen dims as much as it always did.
+    expect(theme.dialogTheme.barrierColor, Colors.black54);
   });
 
   test('"brightness" in the JSON wins over the background color', () {

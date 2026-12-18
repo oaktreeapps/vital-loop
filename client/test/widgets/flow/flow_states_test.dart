@@ -14,8 +14,8 @@
 
 // Tests for a flow's loading and error views.
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:vitalloop/widgets/flow/flow_error_view.dart';
 import 'package:vitalloop/widgets/flow/flow_loading_view.dart';
 

@@ -40,6 +40,9 @@ CatalogItem _basic(
   description: description,
   schemaIsComplete: true,
   dataSchema: component.schema,
+  // Whatever the basic catalog says about where the component may sit.
+  allowedParents: component.allowedParents,
+  allowedChildren: component.allowedChildren,
   widgetBuilder: (itemContext) => component.builder(
     itemContext.buildContext,
     itemContext.node,

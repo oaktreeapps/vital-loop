@@ -14,8 +14,8 @@
 
 // Tests for the dialog that asks which city to search for care in.
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:vitalloop/models/care_place.dart';
 import 'package:vitalloop/widgets/flow/care_city_dialog.dart';
 

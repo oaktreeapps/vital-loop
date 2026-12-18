@@ -124,9 +124,9 @@ class FakeBackend implements Transport {
   /// The flows are read from [serverFlowsDir].
   Map<String, String> _loadScreens() {
     final folder = Directory('$serverFlowsDir/$flow');
-    final routes =
-        jsonDecode(File('${folder.path}/flow.json').readAsStringSync())
-            as Map<String, Object?>;
+    final routes = jsonDecode(
+      File('${folder.path}/flow.json').readAsStringSync(),
+    ) as Map<String, Object?>;
     return {
       for (final MapEntry<String, Object?> route in routes.entries)
         if (!route.key.startsWith('_'))
@@ -215,11 +215,9 @@ class FakeBackend implements Transport {
   /// What the server's nearby search returns for the template's example
   /// places, by id, from test/fixtures/example_places.json.
   static final Map<String, Map<String, Object?>> _examplePlaces = {
-    for (final Object? place
-        in jsonDecode(
-              File('test/fixtures/example_places.json').readAsStringSync(),
-            )
-            as List<Object?>)
+    for (final Object? place in jsonDecode(
+      File('test/fixtures/example_places.json').readAsStringSync(),
+    ) as List<Object?>)
       if (place case {'id': final String id})
         id: (place as Map).cast<String, Object?>(),
   };
@@ -285,9 +283,8 @@ class FakeBackend implements Transport {
     for (final message in messages) {
       for (final MapEntry<Object?, Object?> e in (message! as Map).entries) {
         if (e.key == 'deleteSurface') continue;
-        if (e.value case {
-          'surfaceId': final String id,
-        } when renamed.containsKey(id)) {
+        if (e.value case {'surfaceId': final String id}
+            when renamed.containsKey(id)) {
           (e.value! as Map)['surfaceId'] = renamed[id];
         }
       }

@@ -12,12 +12,11 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../catalog/shared/catalog_item.dart';
 import '../../core/theme/app_colors.dart';
-
 import 'json_block.dart';
 
 /// A card for one catalog component: its number and name, its description,

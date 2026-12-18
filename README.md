@@ -128,7 +128,7 @@ description is exactly what Gemini reads about it.
 
 ## Prerequisites
 
-- [Flutter](https://docs.flutter.dev/get-started/install) 3.41 or newer (Dart 3.11)
+- [Flutter](https://docs.flutter.dev/get-started/install) 3.47 or newer (Dart 3.13)
 - Python 3.11 or newer
 - A Gemini API key from [Google AI Studio](https://aistudio.google.com/app/apikey)
 

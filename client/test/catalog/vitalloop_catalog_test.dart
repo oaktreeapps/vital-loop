@@ -19,9 +19,9 @@ import 'dart:convert';
 
 import 'package:a2ui_core/a2ui_core.dart';
 import 'package:a2ui_flutter/a2ui_flutter.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:json_schema_builder/json_schema_builder.dart' show Schema;
+import 'package:material_ui/material_ui.dart';
 import 'package:vitalloop/catalog/shared/catalog_item.dart';
 import 'package:vitalloop/catalog/vitalloop_catalog.dart';
 import 'package:vitalloop/core/theme/surface_theme.dart';
@@ -185,6 +185,103 @@ void main() {
       expect((schema.value['properties']! as Map)['component'], {
         'const': customCatalogItems.first.name,
       });
+    });
+  });
+
+  group('where a component may sit', () {
+    /// A screen whose root is a [parent] holding one BloodPressureInput.
+    List<Map<String, Object?>> screen(String parent) => [
+      {
+        'version': '1.0',
+        'createSurface': {'surfaceId': 's', 'catalogId': vitalLoopCatalogId},
+      },
+      {
+        'version': '1.0',
+        'updateComponents': {
+          'surfaceId': 's',
+          'components': [
+            {
+              'id': 'root',
+              'component': parent,
+              'children': ['bp'],
+            },
+            {
+              'id': 'bp',
+              'component': 'BloodPressureInput',
+              'systolic': {'@path': '/systolic'},
+              'diastolic': {'@path': '/diastolic'},
+            },
+          ],
+        },
+      },
+    ];
+
+    test('the full-width cards say so in the catalog', () {
+      final Map<String, Object?> document = vitalLoopCatalog(
+        customItems: customCatalogItems,
+      ).toJson();
+      final components = document['components']! as Map<String, Object?>;
+      for (final CatalogItem item in customCatalogItems) {
+        final definition = components[item.name]! as Map<String, Object?>;
+        if (item.name == 'IconBadge') {
+          // Small enough to sit anywhere, also in a Row or a Button.
+          expect(definition.containsKey('allowedParents'), isFalse);
+        } else {
+          expect(
+            definition['allowedParents'],
+            fullWidthParents,
+            reason: item.name,
+          );
+          expect(item.implementation.allowedParents, fullWidthParents);
+        }
+      }
+      // A component may be the root of a screen, as in its own example.
+      expect(fullWidthParents, contains(surfaceParent));
+    });
+
+    test('a card in a Column is drawn; in a Row it is refused', () {
+      final MessageProcessor<ComponentImplementation> inColumn =
+          _strictProcessor();
+      expect(() => inColumn.processMessages(screen('Column')), returnsNormally);
+
+      final MessageProcessor<ComponentImplementation> inRow =
+          _strictProcessor();
+      expect(
+        () => inRow.processMessages(screen('Row')),
+        throwsA(
+          isA<A2uiValidationError>().having(
+            (e) => e.code,
+            'code',
+            'UNALLOWED_PARENT',
+          ),
+        ),
+      );
+    });
+
+    test('the app reports a refused screen to the agent, without drawing '
+        'it', () async {
+      // As GenUiSession builds its processor: errors are reported.
+      final processor = MessageProcessor<ComponentImplementation>(
+        catalogs: [vitalLoopCatalog(customItems: customCatalogItems)],
+        defaultVersion: A2uiProtocolVersion.v1_0,
+        reportErrorsOnly: true,
+      );
+      addTearDown(processor.dispose);
+      final codes = <String>[];
+      final Subscription sub = processor.model.onError.subscribe(
+        (error) => codes.add(error.code),
+      );
+      addTearDown(sub.unsubscribe);
+
+      processor.processMessages(screen('Row'));
+      // The surface hands the error on after the message has been handled.
+      await pumpEventQueue();
+
+      expect(codes, ['UNALLOWED_PARENT']);
+      expect(
+        processor.model.getSurface('s')!.componentsModel.get('bp'),
+        isNull,
+      );
     });
   });
 

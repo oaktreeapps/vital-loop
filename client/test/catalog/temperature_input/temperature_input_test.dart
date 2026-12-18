@@ -15,8 +15,8 @@
 // Tests for the TemperatureInput card: the °C / °F switch, and dragging or
 // tapping the thermometer.
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:vitalloop/catalog/temperature_input/widgets/temperature_card.dart';
 import 'package:vitalloop/catalog/temperature_input/widgets/thermometer.dart';
 import 'package:vitalloop/models/vitals/temperature.dart';

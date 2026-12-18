@@ -37,7 +37,7 @@
 /// wire.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'back_paths.dart';
 import 'front_paths.dart';

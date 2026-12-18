@@ -14,11 +14,12 @@
 
 import 'package:a2ui_core/a2ui_core.dart';
 import 'package:a2ui_flutter/a2ui_flutter.dart';
-import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:logging/logging.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../services/transport.dart' show JsonMap;
+import 'app_colors.dart';
 
 /// Logger for this file; warns about bad colors and unknown fonts in a theme.
 final Logger _log = Logger('SurfaceTheme');
@@ -192,6 +193,8 @@ ThemeData surfaceThemeData(ThemeData base, JsonMap json) {
   return base.copyWith(
     colorScheme: scheme,
     textTheme: textTheme,
+    // The date and time pickers open as dialogs under this theme.
+    dialogTheme: base.dialogTheme.copyWith(barrierColor: modalBarrierColor),
     scaffoldBackgroundColor: background ?? base.scaffoldBackgroundColor,
     dividerTheme: DividerThemeData(color: border),
     cardTheme: CardThemeData(

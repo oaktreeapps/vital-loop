@@ -15,8 +15,8 @@
 // Widget tests for the symptoms flow: picking symptoms, the details step
 // with the severity wheel, and the summary.
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:vitalloop/catalog/severity_input/widgets/severity_scale.dart';
 import 'package:vitalloop/flows/symptoms_flow.dart';
 import 'package:vitalloop/screens/tracking_flow_screen.dart';
