@@ -20,6 +20,7 @@ import 'package:a2ui_flutter/a2ui_flutter.dart';
 import 'package:flutter/foundation.dart';
 import 'package:logging/logging.dart';
 
+import '../catalog/vitalloop_catalog.dart';
 import '../core/app_logging.dart';
 import 'transport.dart';
 
@@ -46,13 +47,7 @@ class GenUiSession extends ChangeNotifier {
     required Transport transport,
     required List<CatalogImplementation> catalogs,
   }) : _transport = transport,
-       processor = MessageProcessor<ComponentImplementation>(
-         catalogs: catalogs,
-         defaultVersion: A2uiProtocolVersion.v1_0,
-         // A message the app can't use is reported (see [_onRendererError])
-         // instead of thrown.
-         reportErrorsOnly: true,
-       ) {
+       _catalogs = catalogs {
     _logger.info(
       'created with ${componentCount(catalogs)} components in '
       '${catalogs.length} catalogs → ${transport.runtimeType} + '
@@ -67,11 +62,22 @@ class GenUiSession extends ChangeNotifier {
   /// Sends requests to the backend and receives its A2UI messages.
   final Transport _transport;
 
+  /// The catalogs [processor] renders the screens with.
+  final List<CatalogImplementation> _catalogs;
+
   /// a2ui_core's processor: it builds surfaces from the A2UI messages and
   /// reports their button taps and errors.
   ///
   /// Public for the widgets that draw a surface, and for tests.
-  final MessageProcessor<ComponentImplementation> processor;
+  late final MessageProcessor<ComponentImplementation> processor =
+      MessageProcessor<ComponentImplementation>(
+        catalogs: _catalogs,
+        defaultVersion: A2uiProtocolVersion.v1_0,
+        // A message the app can't use is reported (see [_onRendererError])
+        // instead of thrown.
+        reportErrorsOnly: true,
+        outboundListener: _onOutbound,
+      );
 
   /// Feeds the transport's A2UI messages into [processor].
   late final StreamSubscription<JsonMap> _messageSub;
@@ -255,6 +261,61 @@ class GenUiSession extends ChangeNotifier {
     unawaited(_runRequest(() => _send(TransportRequest.data(message))));
   }
 
+  /// The functions the app calls on the server (A2UI `callAgentFunction`).
+  static const Set<String> _agentFunctions = {checkCityFunction};
+
+  /// Sends a function call of the app's to the backend.
+  ///
+  /// [processor] hands over everything it has for the agent. Only calls of
+  /// [_agentFunctions] are sent from here: errors are reported by
+  /// [_onRendererError], and a function a screen calls that neither the app
+  /// nor the server has fails right here, as a wrong name should.
+  Future<void> _onOutbound(RendererToAgentMessage message) async {
+    if (message is! CallAgentFunctionMessage) return;
+    final Object? name = message.callFunction['@call'];
+    if (!_agentFunctions.contains(name)) {
+      throw A2uiRpcError(
+        "The server has no function '$name'.",
+        RpcErrorCode.invalidFunctionCall,
+        functionCallId: message.functionCallId,
+      );
+    }
+    _logger.info('callAgentFunction $name → Transport.sendRequest');
+    await _send(TransportRequest.data(message.toJson()));
+  }
+
+  /// How long [checkCity] waits for the server before it gives up.
+  static const Duration checkCityTimeout = Duration(seconds: 6);
+
+  /// Asks the server, without Gemini, whether the care search knows [city].
+  ///
+  /// Returns a message for the user when there is no such city. Returns
+  /// `null` when there is one, and also when the check itself failed or took
+  /// too long: then the search simply goes ahead, as if nobody had asked.
+  ///
+  /// Not a request for a screen, so [isProcessing] and [error] don't change.
+  Future<String?> checkCity(String city) async {
+    try {
+      final Object? answer = await processor.callAgentFunction(
+        currentSurfaceId ?? appActionSource,
+        FunctionCall(
+          call: checkCityFunction,
+          catalogId: vitalLoopCatalogId,
+          args: {'city': city},
+        ),
+        options: const CallOptions(timeout: checkCityTimeout),
+      );
+      if (answer case {'found': false, 'message': final String message}) {
+        _logger.info('checkCity: not found');
+        return message;
+      }
+      _logger.info('checkCity: found');
+    } on Object catch (error) {
+      _logger.warning('checkCity failed, so the search goes ahead: $error');
+    }
+    return null;
+  }
+
   /// Sends [request] with the app's A2UI capabilities.
   Future<void> _send(TransportRequest request) => _transport.sendRequest(
     request.data == null
@@ -363,6 +424,11 @@ const String chooseCareCityAction = 'chooseCareCity';
 /// The action that asks the backend for care near a city, sent by the app
 /// after [chooseCareCityAction] with `{"city": <the city typed>}`.
 const String findNearbyCareAction = 'findNearbyCare';
+
+/// The server function (server/functions.py) that says whether the care
+/// search knows a city, called with `{"city": <the city typed>}`. See
+/// [GenUiSession.checkCity].
+const String checkCityFunction = 'checkCity';
 
 /// The surface and component an action the app makes itself names, since
 /// no surface's button raised it.

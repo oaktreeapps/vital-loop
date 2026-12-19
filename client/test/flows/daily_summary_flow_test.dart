@@ -156,8 +156,11 @@ void main() {
     await tester.tap(button('Find care'));
     await settle(tester);
 
-    // The city went to the backend, not the dialog's local action.
+    // The server was asked about the city first, then for care near it.
     final FakeBackend summary = backends.last;
+    expect(summary.functionCalls.single['args'], {'city': 'Sacramento'});
+
+    // The city went to the backend, not the dialog's local action.
     expect(summary.actions.last['name'], 'findNearbyCare');
     expect(summary.actions.last['context'], {'city': 'Sacramento'});
     expect(
@@ -219,6 +222,41 @@ void main() {
     expect(healthLog.isEmpty, isTrue);
     expect(find.text('1 logged'), findsNothing);
     expect(summary.actions.map((a) => a['name']), isNot(contains('finish')));
+  });
+
+  testWidgets('a mistyped city is corrected in the dialog', (tester) async {
+    useLargeScreen(tester);
+    healthLog.add(_entry('pain', 'Pain', 'body', 'Left Knee · pain 3/10'));
+    final backends = <FakeBackend>[];
+    await pumpDashboard(
+      tester,
+      transportFor: (flow) {
+        backends.add(FakeBackend(flow.name)..unknownCities.add('Sacramnto'));
+        return backends.last;
+      },
+    );
+    await scrollAndTap(tester, button('Generate summary · 1 entry'));
+    await settle(tester);
+    await scrollAndTap(tester, button('Find care nearby'));
+    await tester.pumpAndSettle();
+
+    // The typo: no search, the dialog stays and says why.
+    await tester.enterText(find.byType(TextField), 'Sacramnto');
+    await tester.tap(button('Find care'));
+    await settle(tester);
+    final FakeBackend summary = backends.last;
+    expect(find.text('Where should we look?'), findsOneWidget);
+    expect(find.text('No place called "Sacramnto" was found.'), findsOne);
+    expect(summary.actions.last['name'], isNot('findNearbyCare'));
+
+    // Corrected: the search goes ahead.
+    await tester.enterText(find.byType(TextField), 'Sacramento');
+    await tester.tap(button('Find care'));
+    await settle(tester);
+    expect(find.text('Where should we look?'), findsNothing);
+    expect(summary.actions.last['name'], 'findNearbyCare');
+    expect(summary.actions.last['context'], {'city': 'Sacramento'});
+    expect(find.text('Care near Sacramento'), findsOneWidget);
   });
 
   testWidgets('no place picked: the report shows no place', (tester) async {

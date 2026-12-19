@@ -22,14 +22,23 @@ import '../common/primary_button.dart';
 /// Asks where to look for care nearby: a city or area, filled in with
 /// [initialCity].
 ///
-/// Closes with the typed city, trimmed, or with `null` when dismissed.
+/// Closes with the typed city, trimmed, or with `null` when dismissed. A
+/// city that [checkCity] doesn't know keeps the dialog open, with the reason
+/// under the field.
 /// Shown by the daily summary's "Find care nearby" button.
 class CareCityDialog extends StatefulWidget {
   /// Creates the dialog, starting with [initialCity] in its field.
-  const CareCityDialog({super.key, required this.initialCity});
+  const CareCityDialog({
+    super.key,
+    required this.initialCity,
+    required this.checkCity,
+  });
 
   /// The city in the field when the dialog opens.
   final String initialCity;
+
+  /// Returns why the search can't look in a city, or `null` when it can.
+  final Future<String?> Function(String city) checkCity;
 
   /// Creates the state that holds the typed city.
   @override
@@ -46,6 +55,12 @@ class _CareCityDialogState extends State<CareCityDialog> {
           extentOffset: widget.initialCity.length,
         );
 
+  /// Whether the typed city is being checked.
+  bool _checking = false;
+
+  /// Why the city last searched for can't be used, until it is edited.
+  String? _error;
+
   /// Frees the text controller.
   @override
   void dispose() {
@@ -53,10 +68,26 @@ class _CareCityDialogState extends State<CareCityDialog> {
     super.dispose();
   }
 
-  /// Closes the dialog with the typed city, if there is one.
-  void _search() {
+  /// Closes the dialog with the typed city, if there is one and the search
+  /// knows it; otherwise says why not.
+  Future<void> _search() async {
     final String city = _cityController.text.trim();
-    if (city.isNotEmpty) Navigator.of(context).pop(city);
+    if (city.isEmpty || _checking) return;
+    setState(() {
+      _checking = true;
+      _error = null;
+    });
+    final String? error = await widget.checkCity(city);
+    // Dismissed while the city was being checked: nothing to close anymore.
+    if (!mounted || !(ModalRoute.of(context)?.isCurrent ?? false)) return;
+    if (error == null) {
+      Navigator.of(context).pop(city);
+      return;
+    }
+    setState(() {
+      _checking = false;
+      _error = error;
+    });
   }
 
   /// The title, what the search finds, the city field and Find care.
@@ -76,12 +107,17 @@ class _CareCityDialogState extends State<CareCityDialog> {
         builder: (context, value, _) => PrimaryButton(
           label: 'Find care',
           icon: Icons.search_rounded,
+          busy: _checking,
           onPressed: value.text.trim().isEmpty ? null : _search,
         ),
       ),
       children: [
         TextField(
           controller: _cityController,
+          readOnly: _checking,
+          onChanged: (_) {
+            if (_error != null) setState(() => _error = null);
+          },
           autofocus: true,
           autocorrect: false,
           textCapitalization: TextCapitalization.words,
@@ -91,6 +127,7 @@ class _CareCityDialogState extends State<CareCityDialog> {
           cursorColor: AppColors.primary,
           decoration: appInputDecoration(
             hintText: 'City or area',
+            errorText: _error,
             prefixIcon: const Icon(
               Icons.location_city_rounded,
               color: AppColors.textMuted,

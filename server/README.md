@@ -61,6 +61,9 @@ which file does each one, and every file's docstring says where it fits.
   components and calls of a screen before the app gets it.
 - `key_setup.py`: the first-run Gemini API key check the app does (see
   [The Gemini API key](#the-gemini-api-key)).
+- `functions.py`: the functions the app can call without Gemini (A2UI
+  `callAgentFunction`), e.g. `checkCity`. To add one, write it there and list
+  it in `AGENT_FUNCTIONS`.
 - `places.py`: the `search_care_places` tool Gemini calls for the daily
   summary's care nearby screen, and the check that keeps only places Google
   returned (see [Care nearby](#care-nearby)).
@@ -171,6 +174,12 @@ clinics and doctors near a city the user types, picked to fit what they logged
 `findNearbyCare`; Gemini calls `search_care_places` (`places.py`) with the city
 and one to three kinds of care, and fills the screen's map and list.
 
+Before it sends the city, the app checks it with the server function
+`checkCity` (`functions.py`), which takes one lookup instead of a whole new
+screen. A city that isn't found keeps the dialog open with the reason, so a
+typo can be fixed right there. If the check itself fails or takes longer than
+6 seconds, the search goes ahead as if there were no check.
+
 No Google Maps key is needed: the search uses the Gemini API key.
 
 1. The city's center comes from OpenStreetMap's free
@@ -213,6 +222,7 @@ tests/
   test_agent.py           agent.py: the instruction, parsing replies, $ai parts
   test_agent_executor.py  agent_executor.py: reading the app's requests
   test_catalogs.py        catalogs.py: the catalog ids on a screen
+  test_functions.py       functions.py: the calls answered without Gemini
   test_key_setup.py       key_setup.py: checking and saving the Gemini key
   test_places.py          places.py: the care search and the place check
   test_screens.py         screens.py: finding flows, includes and {{slots}}

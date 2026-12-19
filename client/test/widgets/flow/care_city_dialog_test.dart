@@ -14,6 +14,8 @@
 
 // Tests for the dialog that asks which city to search for care in.
 
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vitalloop/models/care_place.dart';
@@ -26,8 +28,11 @@ void main() {
 
   group('the city dialog', () {
     /// Opens the dialog and returns a function that reads what it closed
-    /// with.
-    Future<String? Function()> openDialog(WidgetTester tester) async {
+    /// with. By default [checkCity] knows every city.
+    Future<String? Function()> openDialog(
+      WidgetTester tester, {
+      Future<String?> Function(String city)? checkCity,
+    }) async {
       String? result;
       await tester.pumpWidget(
         MaterialApp(
@@ -35,8 +40,10 @@ void main() {
             builder: (context) => TextButton(
               onPressed: () async => result = await showDialog<String>(
                 context: context,
-                builder: (_) =>
-                    const CareCityDialog(initialCity: defaultCareCity),
+                builder: (_) => CareCityDialog(
+                  initialCity: defaultCareCity,
+                  checkCity: checkCity ?? (_) async => null,
+                ),
               ),
               child: const Text('Open'),
             ),
@@ -66,6 +73,77 @@ void main() {
       await tester.enterText(find.byType(TextField), '   ');
       await tester.pump();
       expect(isEnabled(tester, 'Find care'), isFalse);
+    });
+
+    testWidgets('a city nobody knows keeps it open, with the reason', (
+      tester,
+    ) async {
+      final checked = <String>[];
+      final String? Function() result = await openDialog(
+        tester,
+        checkCity: (city) async {
+          checked.add(city);
+          return city == 'Pune' ? null : 'No place called "$city" was found.';
+        },
+      );
+      await tester.enterText(find.byType(TextField), ' Puen ');
+      await tester.tap(button('Find care'));
+      await tester.pumpAndSettle();
+      expect(find.text('No place called "Puen" was found.'), findsOneWidget);
+      expect(result(), isNull);
+
+      // Editing takes the reason away; the right city closes the dialog.
+      await tester.enterText(find.byType(TextField), 'Pune');
+      await tester.pump();
+      expect(find.textContaining('No place called'), findsNothing);
+      await tester.tap(button('Find care'));
+      await tester.pumpAndSettle();
+      expect(checked, ['Puen', 'Pune']);
+      expect(result(), 'Pune');
+      expect(find.byType(CareCityDialog), findsNothing);
+    });
+
+    testWidgets('while a city is checked the button is busy, and asks once', (
+      tester,
+    ) async {
+      final answer = Completer<String?>();
+      var checks = 0;
+      final String? Function() result = await openDialog(
+        tester,
+        checkCity: (_) {
+          checks++;
+          return answer.future;
+        },
+      );
+      await tester.tap(button('Find care'));
+      await tester.pump();
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      await tester.tap(find.byType(FilledButton));
+      await tester.testTextInput.receiveAction(TextInputAction.search);
+      await tester.pump();
+      expect(checks, 1);
+
+      answer.complete(null);
+      await tester.pumpAndSettle();
+      expect(result(), defaultCareCity);
+    });
+
+    testWidgets('dismissed during the check, nothing else is closed', (
+      tester,
+    ) async {
+      final answer = Completer<String?>();
+      final String? Function() result = await openDialog(
+        tester,
+        checkCity: (_) => answer.future,
+      );
+      await tester.tap(button('Find care'));
+      await tester.pump();
+      await tester.tapAt(const Offset(4, 4));
+      await tester.pump(); // The dialog is on its way out.
+      answer.complete(null);
+      await tester.pumpAndSettle();
+      expect(result(), isNull);
+      expect(find.text('Open'), findsOneWidget);
     });
   });
 }

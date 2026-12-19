@@ -86,7 +86,8 @@ lib/
     a2a_client.dart          A small A2A client: message/stream over HTTP
     backend_transport.dart   The Transport to one flow's agent on the server
     gemini_key_setup.dart    Checks the server's Gemini API key, sends a new one
-    genui_session.dart       Connects a Transport to a2ui_core's MessageProcessor
+    genui_session.dart       Connects a Transport to a2ui_core's MessageProcessor,
+                             and calls server functions (checkCity)
     pdf_report_builder.dart  Builds the daily report PDF
   flows/                     One file per flow: its TrackingFlow and catalog
   catalog/                   The A2UI v1.0 catalogs a screen mixes

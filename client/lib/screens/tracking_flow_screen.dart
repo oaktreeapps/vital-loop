@@ -144,7 +144,8 @@ class _TrackingFlowScreenState extends State<TrackingFlowScreen> {
       // Over this screen's navigator, so it stays inside the app when the
       // app is embedded in a page (the showcase website's phone).
       useRootNavigator: false,
-      builder: (_) => CareCityDialog(initialCity: _careCity),
+      builder: (_) =>
+          CareCityDialog(initialCity: _careCity, checkCity: _session.checkCity),
     );
     if (!mounted || city == null) return;
     _careCity = city;

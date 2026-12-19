@@ -45,6 +45,12 @@ class FakeBackend implements Transport {
   /// Every UI action received, e.g. `{"name": ..., "context": {...}}`.
   final List<Map<String, Object?>> actions = [];
 
+  /// Every server function the app called, e.g. `{"@call": "checkCity", ...}`.
+  final List<Map<String, Object?>> functionCalls = [];
+
+  /// The cities `checkCity` doesn't find.
+  final Set<String> unknownCities = {};
+
   /// The A2UI messages sent to the app, one by one, like a streamed reply.
   final StreamController<JsonMap> _messages = StreamController.broadcast();
 
@@ -71,6 +77,22 @@ class FakeBackend implements Transport {
   @override
   Stream<String> get incomingText => const Stream.empty();
 
+  /// Answers the app's `checkCity` like server/functions.py: every city is
+  /// found but the [unknownCities].
+  void _answerFunction(String id, Map<String, Object?> call) {
+    functionCalls.add(call);
+    final Object? city = (call['args']! as Map)['city'];
+    _messages.add({
+      'version': '1.0',
+      'agentFunctionResponse': {
+        'functionCallId': id,
+        'value': unknownCities.contains(city)
+            ? {'found': false, 'message': 'No place called "$city" was found.'}
+            : {'found': true},
+      },
+    });
+  }
+
   /// Answers [message] with the next screen.
   ///
   /// A UI action picks the route by its name and saves its context values
@@ -89,6 +111,15 @@ class FakeBackend implements Transport {
       // Plain text, e.g. the message that starts the flow.
     }
     if (json case {'error': _}) return;
+    if (json case {
+      'callAgentFunction': {
+        'functionCallId': final String id,
+        'callFunction': final Map<String, Object?> call,
+      },
+    }) {
+      _answerFunction(id, call);
+      return;
+    }
 
     var route = 'start';
     if (json case {'action': final Map<String, Object?> action}) {
