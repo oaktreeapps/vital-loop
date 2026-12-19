@@ -218,6 +218,11 @@ def resolve_places(node):
     "reason". A place with an unknown id is dropped, so the screen never
     shows a place the LLM made up.
 
+    Gemini often leaves the "$places" key out and writes the list itself:
+    {"places": [...]}, or an updateDataModel of the path "/places". Those
+    lists are checked in the same way; without the facts, the app can't show
+    any of the places.
+
     A value {"$place": "<id>"} (e.g. the place the user picked, in the PDF
     report) becomes the search's facts for that one place. Without a known
     id (e.g. nothing was picked) the value is removed, key and all.
@@ -227,12 +232,17 @@ def resolve_places(node):
     if isinstance(node, dict):
         if list(node) == ["$places"]:
             return _checked_places(node["$places"])
+        at_places = node.get("path") == "/places"
         resolved = {}
         for key, value in node.items():
             if isinstance(value, dict) and list(value) == ["$place"]:
                 place = _found_place(value["$place"])
                 if place is not None:
                     resolved[key] = place
+                continue
+            is_places = key == "places" or (key == "value" and at_places)
+            if is_places and isinstance(value, list):
+                resolved[key] = _checked_places(value)
                 continue
             resolved[key] = resolve_places(value)
         return resolved

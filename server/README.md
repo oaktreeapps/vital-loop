@@ -98,7 +98,8 @@ found (see `flows/daily_summary/02_nearby_care.json`). Gemini fills it like a
 (copying every fact made the screen slow to write). Before the app gets the
 screen, the server adds the facts Google returned for each `id` (name,
 address, phone, position) and drops any place no search returned. So a
-made-up place never reaches the app.
+made-up place never reaches the app. Gemini sometimes leaves the `$places` key
+out; a plain list under `places` is checked in the same way.
 
 A value `{"$place": "<id>"}` is one place, e.g. the one the user picked on
 the care nearby screen, which the report screen shows under the PDF card
