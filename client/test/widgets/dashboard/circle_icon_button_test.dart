@@ -14,8 +14,8 @@
 
 // Tests for the dashboard's round icon buttons, such as Start over.
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:vitalloop/widgets/dashboard/circle_icon_button.dart';
 
 /// Shows [child] on a plain screen.

@@ -3,7 +3,7 @@
     "version": "1.0",
     "createSurface": {
       "surfaceId": "daily_summary_report",
-      "catalogId": "https://github.com/oaktreeapps/vital-loop/catalogs/v1_0/catalog.json",
+      "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
       "metadata": {
         "extensions": {
           "vitalloopTheme": {
@@ -41,6 +41,7 @@
         {
           "id": "done_icon",
           "component": "IconBadge",
+          "@catalogId": "https://github.com/oaktreeapps/vital-loop/catalogs/v1_0/catalog.json",
           "name": "check",
           "color": "#FFFFFF",
           "background": "#2C4A3E",
@@ -60,6 +61,7 @@
         {
           "id": "report",
           "component": "PdfReport",
+          "@catalogId": "https://github.com/oaktreeapps/vital-loop/catalogs/v1_0/catalog.json",
           "title": "Daily health report",
           "subtitle": "{{date}} · {{entryCountLabel}}",
           "overview": {

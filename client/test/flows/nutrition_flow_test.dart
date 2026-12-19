@@ -15,8 +15,8 @@
 // Widget tests for the nutrition flow, step by step from the meal type to the
 // summary.
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:vitalloop/flows/nutrition_flow.dart';
 
 import '../support/fake_backend.dart';

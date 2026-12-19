@@ -31,7 +31,7 @@
 /// landed inside it. None of these are used as real clippers on a widget.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 // https://fluttershapemaker.com/ to generate paths from an SVG file
 // To keep the aspect ratio the same on all shapes, every size.height has been

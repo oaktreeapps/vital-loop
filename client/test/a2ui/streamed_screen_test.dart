@@ -51,13 +51,13 @@ void main() {
     errors = [];
     // Set up like the app's GenUiSession: errors are reported, not thrown.
     processor = MessageProcessor<ComponentImplementation>(
-      catalogs: [vitalsFlow.catalog],
+      catalogs: vitalsFlow.catalogs,
       reportErrorsOnly: true,
       onError: errors.add,
     );
     processor.processMessages({
       'version': '1.0',
-      'createSurface': {'surfaceId': 's', 'catalogId': vitalLoopCatalogId},
+      'createSurface': {'surfaceId': 's', 'catalogId': basicCatalogId},
     });
   });
 
@@ -115,20 +115,19 @@ void main() {
   test('a v0.9 message is rejected: the app only speaks v1.0', () async {
     processor.processMessages({
       'version': 'v0.9',
-      'createSurface': {'surfaceId': 'old', 'catalogId': vitalLoopCatalogId},
+      'createSurface': {'surfaceId': 'old', 'catalogId': basicCatalogId},
     });
     await pumpEventQueue();
     expect(processor.model.getSurface('old'), isNull);
     expect(errors, isNotEmpty);
   });
 
-  test('a surface without the app\'s catalog id is rejected', () async {
+  test('a surface of a catalog the app doesn\'t have is rejected', () async {
     processor.processMessages({
       'version': '1.0',
       'createSurface': {
         'surfaceId': 'other',
-        'catalogId':
-            'https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json',
+        'catalogId': 'https://example.com/catalogs/other/catalog.json',
       },
     });
     await pumpEventQueue();

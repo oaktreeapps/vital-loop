@@ -102,9 +102,9 @@ Future<void> _writeAssetCatalog(
   IconVariant variant, {
   bool opaque = false,
 }) async {
-  final contents =
-      jsonDecode(File('$dir/Contents.json').readAsStringSync())
-          as Map<String, Object?>;
+  final contents = jsonDecode(
+    File('$dir/Contents.json').readAsStringSync(),
+  ) as Map<String, Object?>;
   for (final Map<String, Object?> image
       in (contents['images']! as List<Object?>).cast<Map<String, Object?>>()) {
     final double points = double.parse(

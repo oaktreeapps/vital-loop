@@ -25,6 +25,9 @@ main.py). It:
      the complete screen as "input-required" (the app now waits for the
      user's next tap).
 
+A callAgentFunction message is different: it asks for one small answer, not a
+screen, so functions.py answers it and Gemini never sees it.
+
 Each A2UI message of a screen goes out as its own data part, marked with the
 A2UI media type. The Flutter app reads them in
 lib/services/backend_transport.dart.
@@ -50,6 +53,7 @@ from a2a.utils import new_task
 from a2a.utils.errors import ServerError
 
 from agent import FlowAgent
+from functions import answer_call
 
 logger = logging.getLogger(__name__)  # Logs each request and reply per flow.
 
@@ -76,7 +80,8 @@ class FlowAgentExecutor(AgentExecutor):
     async def execute(
         self, context: RequestContext, event_queue: EventQueue
     ) -> None:
-        """Answers one request from the app with the next screen.
+        """Answers one request from the app: with the next screen, or, for a
+        function call, with its result.
 
         If the app only reported an error, or Gemini fails, the task ends
         without a new screen.
@@ -97,6 +102,14 @@ class FlowAgentExecutor(AgentExecutor):
         if _app_reported_error(context.message):
             logger.warning("[%s] The app reported an error: %s", flow, request)
             await updater.complete()
+            return
+
+        # A small question (e.g. whether a city exists), not a tap: answered
+        # here, without Gemini, and the screen stays as it is.
+        call = _agent_function_call(context.message)
+        if call is not None:
+            answer = await answer_call(call)
+            await updater.complete(_to_a2a_message([answer], task))
             return
 
         await self._send_next_screen(request, task, updater)
@@ -174,6 +187,18 @@ def _read_request(message: Message | None) -> str:
         elif isinstance(part.root, DataPart):
             texts.append(json.dumps(part.root.data, ensure_ascii=False))
     return "\n".join(texts)
+
+
+def _agent_function_call(message: Message | None):
+    """Returns the body of the app's callAgentFunction message, or None if
+    the request is something else."""
+    if message is None:
+        return None
+    for part in message.parts:
+        if isinstance(part.root, DataPart):
+            if "callAgentFunction" in part.root.data:
+                return part.root.data["callAgentFunction"]
+    return None
 
 
 def _app_reported_error(message: Message | None) -> bool:

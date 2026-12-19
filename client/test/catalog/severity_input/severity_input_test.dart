@@ -15,8 +15,8 @@
 // Tests for the SeverityInput card: dragging and tapping the scale, and the
 // face that follows the value.
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:vitalloop/catalog/severity_input/widgets/severity_card.dart';
 import 'package:vitalloop/catalog/severity_input/widgets/severity_face.dart';
 import 'package:vitalloop/catalog/severity_input/widgets/severity_scale.dart';

@@ -12,7 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A 2px-stroke outline icon drawn on a 24×24 grid, for shapes the Material
 /// and Cupertino icon fonts don't have.

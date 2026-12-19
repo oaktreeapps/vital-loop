@@ -15,8 +15,8 @@
 // Tests for the HeartRateInput card: dragging the ECG strip, the − / +
 // buttons, the pulse button and the beating heart.
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:vitalloop/catalog/heart_rate_input/widgets/ecg_strip.dart';
 import 'package:vitalloop/catalog/heart_rate_input/widgets/heart_rate_card.dart';
 import 'package:vitalloop/models/vitals/heart_rate.dart';

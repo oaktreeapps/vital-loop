@@ -12,7 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_colors.dart';
 
@@ -53,9 +53,8 @@ class UnitToggle<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final TextStyle? style = Theme.of(
-      context,
-    ).textTheme.bodySmall?.copyWith(fontSize: 12, fontWeight: FontWeight.w600);
+    final TextStyle? style = Theme.of(context).textTheme.bodySmall
+        ?.copyWith(fontSize: 12, fontWeight: FontWeight.w600);
     return Container(
       padding: const EdgeInsets.all(2),
       decoration: BoxDecoration(

@@ -30,6 +30,7 @@ import 'widgets/blood_sugar_card.dart';
 /// under 200 elevated, 200 or more high.
 final CatalogItem bloodSugarInput = CatalogItem(
   name: 'BloodSugarInput',
+  allowedParents: fullWidthParents,
   dataSchema: S.object(
     description:
         'Blood sugar in mg/dL: A custom catalog widget with -/+ buttons, a '

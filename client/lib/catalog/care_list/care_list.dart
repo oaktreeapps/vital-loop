@@ -32,6 +32,7 @@ import 'widgets/care_list_view.dart';
 /// the city searched). Tapping a card writes its id to `selected`.
 final CatalogItem careList = CatalogItem(
   name: 'CareList',
+  allowedParents: fullWidthParents,
   dataSchema: S.object(
     description:
         'A list of places to get care, one card each with its kind, rating, '

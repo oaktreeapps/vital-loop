@@ -86,12 +86,14 @@ lib/
     a2a_client.dart          A small A2A client: message/stream over HTTP
     backend_transport.dart   The Transport to one flow's agent on the server
     gemini_key_setup.dart    Checks the server's Gemini API key, sends a new one
-    genui_session.dart       Connects a Transport to a2ui_core's MessageProcessor
+    genui_session.dart       Connects a Transport to a2ui_core's MessageProcessor,
+                             and calls server functions (checkCity)
     pdf_report_builder.dart  Builds the daily report PDF
   flows/                     One file per flow: its TrackingFlow and catalog
-  catalog/                   VitalLoop's A2UI v1.0 catalog
-    vitalloop_catalog.dart   The catalog: a2ui_flutter's basic components and
-                             functions, plus the app's own
+  catalog/                   The A2UI v1.0 catalogs a screen mixes
+    vitalloop_catalog.dart   The two catalogs: the A2UI basic one
+                             (a2ui_flutter's components and functions), and
+                             VitalLoop's own (the app's components, `count`)
     shared/                  Used by several components: catalog_item.dart
                              (what a component is), count_function.dart
                              (the app's one extra function), data_binding.dart
@@ -169,6 +171,14 @@ Custom tab on its own, from the flows' custom items; give it example data so
 it has a preview. The Default tab shows the A2UI basic components, which
 come from `a2ui_flutter`.
 
+Say where the component may sit with `allowedParents` (A2UI v1.0's nesting
+guardrail). The app's full-width cards use `fullWidthParents`
+(`lib/catalog/shared/catalog_item.dart`): the root of a screen or a Column,
+List, Card, Tabs or Modal, but not a Row or a Button. A screen that breaks
+the rule is refused with the error `UNALLOWED_PARENT`, which the app reports
+to the agent, instead of being drawn broken. Leave it out for a component
+that fits anywhere, like `IconBadge`.
+
 ### Add a flow
 
 1. Add the flow's folder on the server (see
@@ -240,15 +250,22 @@ received, surfaces built and actions tapped.
 
 ## Dependencies
 
-- `google_fonts` stays on 8.x. Version 9 uses the separate `material_ui`
-  package, whose `TextTheme` isn't Flutter's own, so this app doesn't
-  compile with it.
+- The app's widgets come from `package:material_ui`, not from
+  `package:flutter/material.dart`, which Flutter deprecated after 3.47.
+  `a2ui_flutter` (from 0.7.0) and `google_fonts` (from 9.0) use it too, so
+  the theme a screen sets reaches the basic components. The two are separate
+  libraries with separate `ThemeData` types: don't mix their imports.
+- `material_ui` dims the screen behind a dialog or sheet less (32% black)
+  than Flutter's own Material did (54%). The app keeps the old look with
+  `modalBarrierColor` (`lib/core/theme/app_colors.dart`).
 - `a2ui_core` and `a2ui_flutter` (the versions in `pubspec.yaml`) process
   and render A2UI v1.0. They replace `genui`, which only speaks A2UI v0.9.
   The basic components (Text, Row, Button, …) and functions are theirs; the
   app styles them through the Flutter theme
   (`lib/core/theme/surface_theme.dart`).
 - `flutter_markdown_plus` renders the Text component's Markdown, which is
-  how a screen writes a heading (`## Title`).
+  how a screen writes a heading (`## Title`). It still reads Flutter's own
+  `ThemeData`, so `lib/core/theme/surface_markdown.dart` builds its style
+  sheet from the app's theme itself.
 - The app talks A2A to the server with its own small client
   (`lib/services/a2a_client.dart`) over `http`.

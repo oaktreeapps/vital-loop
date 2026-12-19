@@ -3,7 +3,7 @@
     "version": "1.0",
     "createSurface": {
       "surfaceId": "{{surfaceId}}",
-      "catalogId": "https://github.com/oaktreeapps/vital-loop/catalogs/v1_0/catalog.json",
+      "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
       "metadata": {
         "extensions": {
           "vitalloopTheme": {
@@ -51,6 +51,7 @@
         {
           "id": "done_icon",
           "component": "IconBadge",
+          "@catalogId": "https://github.com/oaktreeapps/vital-loop/catalogs/v1_0/catalog.json",
           "name": "check",
           "color": "#FFFFFF",
           "background": "#2C4A3E",
@@ -104,6 +105,7 @@
         {
           "id": "row_1_icon",
           "component": "IconBadge",
+          "@catalogId": "https://github.com/oaktreeapps/vital-loop/catalogs/v1_0/catalog.json",
           "name": "{{row1Icon}}",
           "color": "{{row1Color}}",
           "background": "{{row1Background}}",
@@ -142,6 +144,7 @@
         {
           "id": "row_2_icon",
           "component": "IconBadge",
+          "@catalogId": "https://github.com/oaktreeapps/vital-loop/catalogs/v1_0/catalog.json",
           "name": "{{row2Icon}}",
           "color": "{{row2Color}}",
           "background": "{{row2Background}}",
@@ -180,6 +183,7 @@
         {
           "id": "notes_icon",
           "component": "IconBadge",
+          "@catalogId": "https://github.com/oaktreeapps/vital-loop/catalogs/v1_0/catalog.json",
           "name": "note",
           "color": "#8A5A2B",
           "background": "#F1EBE0",
@@ -206,6 +210,7 @@
           "component": "Text",
           "text": {
             "@call": "formatString",
+            "catalogId": "https://github.com/oaktreeapps/vital-loop/catalogs/v1_0/catalog.json",
             "args": {
               "value": "##### ${pluralize(value:${count(value:${/notes})}, zero:'No notes added', one:${/notes}, other:${/notes})}"
             }

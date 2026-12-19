@@ -15,8 +15,8 @@
 // Tests for the BloodSugarInput card: the mg/dL / mmol/L switch, the − / +
 // buttons, and dragging or tapping the band.
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:vitalloop/catalog/blood_sugar_input/widgets/blood_sugar_card.dart';
 import 'package:vitalloop/catalog/blood_sugar_input/widgets/glucose_band.dart';
 import 'package:vitalloop/models/vitals/blood_sugar.dart';

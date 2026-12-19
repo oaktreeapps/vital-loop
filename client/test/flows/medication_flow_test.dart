@@ -15,8 +15,8 @@
 // Widget tests for the medication flow: picking or typing a medicine, the
 // dose and schedule step, and the shared notes and summary screens.
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:vitalloop/flows/medication_flow.dart';
 import 'package:vitalloop/screens/tracking_flow_screen.dart';
 

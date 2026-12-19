@@ -95,12 +95,10 @@ class TrackingFlow {
     );
   }
 
-  /// VitalLoop's A2UI v1.0 catalog with the basic components plus
-  /// [customItems].
-  ///
-  /// Every flow's catalog has the same id ([vitalLoopCatalogId]), the one the
-  /// backend puts in each `createSurface`.
-  late final CatalogImplementation catalog = vitalLoopCatalog(
+  /// The catalogs this flow's screens mix: the A2UI v1.0 basic catalog
+  /// ([basicCatalogId], which the backend puts in each `createSurface`), and
+  /// VitalLoop's own ([vitalLoopCatalogId]) with [customItems].
+  late final List<CatalogImplementation> catalogs = vitalLoopCatalogs(
     customItems: customItems,
   );
 }

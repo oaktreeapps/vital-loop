@@ -3,7 +3,7 @@
     "version": "1.0",
     "createSurface": {
       "surfaceId": "nutrition_step_2_food_items",
-      "catalogId": "https://github.com/oaktreeapps/vital-loop/catalogs/v1_0/catalog.json",
+      "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
       "metadata": {
         "extensions": {
           "vitalloopTheme": {
@@ -74,6 +74,7 @@
         {
           "id": "meal_tag",
           "component": "IconBadge",
+          "@catalogId": "https://github.com/oaktreeapps/vital-loop/catalogs/v1_0/catalog.json",
           "name": "{{mealIcon}}",
           "label": "{{mealType}}",
           "color": "{{mealColor}}",
@@ -111,6 +112,7 @@
           "variant": "caption",
           "text": {
             "@call": "formatString",
+            "catalogId": "https://github.com/oaktreeapps/vital-loop/catalogs/v1_0/catalog.json",
             "args": {
               "value": "${count(value:${/foodItems})} selected"
             }
@@ -206,13 +208,14 @@
               }
             }
           },
-          "checks": [
+          "@checks": [
             {
               "condition": {
                 "@call": "regex",
                 "args": {
                   "value": {
                     "@call": "formatString",
+                    "catalogId": "https://github.com/oaktreeapps/vital-loop/catalogs/v1_0/catalog.json",
                     "args": {
                       "value": "${count(value:${/foodItems})}${/otherFood}"
                     }
@@ -239,6 +242,7 @@
           "component": "Text",
           "text": {
             "@call": "formatString",
+            "catalogId": "https://github.com/oaktreeapps/vital-loop/catalogs/v1_0/catalog.json",
             "args": {
               "value": "Continue · ${count(value:${/foodItems})} ${pluralize(value:${count(value:${/foodItems})}, one:'item', other:'items')}"
             }

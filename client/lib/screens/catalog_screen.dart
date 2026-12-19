@@ -16,9 +16,9 @@ import 'dart:convert';
 
 import 'package:a2ui_core/a2ui_core.dart';
 import 'package:a2ui_flutter/a2ui_flutter.dart';
-import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:logging/logging.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../catalog/shared/catalog_item.dart';
 import '../catalog/vitalloop_catalog.dart';
@@ -76,7 +76,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
   /// Keeps the previews' surfaces, with the basic and every custom component.
   final MessageProcessor<ComponentImplementation> _processor =
       MessageProcessor<ComponentImplementation>(
-        catalogs: [vitalLoopCatalog(customItems: customCatalogItems)],
+        catalogs: vitalLoopCatalogs(customItems: customCatalogItems),
         reportErrorsOnly: true,
       );
 
@@ -114,14 +114,16 @@ class _CatalogScreenState extends State<CatalogScreen> {
           'version': a2uiVersion,
           'createSurface': {
             'surfaceId': _surfaceId(item),
-            'catalogId': vitalLoopCatalogId,
+            'catalogId': basicCatalogId,
           },
         },
         {
           'version': a2uiVersion,
           'updateComponents': {
             'surfaceId': _surfaceId(item),
-            'components': components,
+            // The example shows the component; where it comes from is added
+            // here, as the server's screens have it.
+            'components': inVitalLoopCatalog(components, customCatalogItems),
           },
         },
       ]);

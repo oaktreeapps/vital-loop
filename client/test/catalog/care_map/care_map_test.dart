@@ -18,11 +18,11 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:json_schema_builder/json_schema_builder.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:vitalloop/catalog/care_map/care_map.dart';
 import 'package:vitalloop/catalog/care_map/widgets/care_map_fallback.dart';
 import 'package:vitalloop/catalog/care_map/widgets/care_map_markers.dart';
@@ -122,13 +122,10 @@ void main() {
   group('the map component', () {
     /// The CareMap component in the server's nearby-care screen.
     Map<String, Object?> templateMap() {
-      final messages =
-          jsonDecode(
-                File(
-                  '$serverFlowsDir/daily_summary/02_nearby_care.json',
-                ).readAsStringSync(),
-              )
-              as List<Object?>;
+      final messages = jsonDecode(
+        File('$serverFlowsDir/daily_summary/02_nearby_care.json')
+            .readAsStringSync(),
+      ) as List<Object?>;
       for (final message in messages) {
         final Object? update = (message! as Map)['updateComponents'];
         if (update is! Map) continue;

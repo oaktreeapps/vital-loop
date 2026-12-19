@@ -12,8 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-import 'package:flutter/material.dart';
 import 'package:json_schema_builder/json_schema_builder.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../models/severity_level.dart';
 import '../shared/catalog_item.dart';
@@ -33,6 +33,7 @@ import 'widgets/severity_card.dart';
 /// ```
 final CatalogItem severityInput = CatalogItem(
   name: 'SeverityInput',
+  allowedParents: fullWidthParents,
   dataSchema: S.object(
     description:
         'Severity on a scale of 1-10: A custom catalog widget with a face, '

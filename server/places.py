@@ -92,6 +92,47 @@ class PlacesError(Exception):
     """A search failed. The message is shown to the user, through Gemini."""
 
 
+class CityNotFoundError(PlacesError):
+    """There is no city or area with the name the user typed."""
+
+
+# The cities check_city() found, by the name the user typed, newest last. The
+# search that follows uses them, so OpenStreetMap is asked only once.
+_MAX_CHECKED_CITIES = 100
+_checked_cities: OrderedDict[str, dict] = OrderedDict()
+
+
+async def check_city(city: str) -> dict:
+    """Says whether the care search knows [city], before searching there.
+
+    The app asks this while the user is still in the city dialog, so a typo
+    can be fixed right away (see functions.py). It looks the city up exactly
+    like the search does.
+
+    Returns:
+        {"found": True}, or {"found": False, "message": "<for the user>"}.
+
+    Raises:
+        PlacesError: the lookup itself failed, so nobody knows.
+    """
+    async with httpx.AsyncClient(timeout=TIMEOUT_SECONDS) as client:
+        return await _check_city(city, client=client)
+
+
+async def _check_city(city: str, *, client) -> dict:
+    """Does the work of check_city() with [client], for the tests."""
+    city = city.strip()
+    try:
+        area = await _find_city(city, client=client)
+    except CityNotFoundError as error:
+        return {"found": False, "message": str(error)}
+    _checked_cities[city] = area
+    _checked_cities.move_to_end(city)
+    while len(_checked_cities) > _MAX_CHECKED_CITIES:
+        _checked_cities.popitem(last=False)
+    return {"found": True}
+
+
 async def search_care_places(city: str, searches: list[str]) -> dict:
     """Finds hospitals, clinics, doctors and other care in or near a city.
 
@@ -141,7 +182,9 @@ async def find_care(city: str, searches: list[str], *, client, gemini) -> dict:
         "Nearby search: %d kind(s) of care near the given city", len(queries)
     )
 
-    area = await _find_city(city, client=client)
+    area = _checked_cities.get(city)
+    if area is None:
+        area = await _find_city(city, client=client)
     center = area["center"]
     max_km = area["radius_km"]
     kinds = " or ".join(queries)
@@ -267,7 +310,8 @@ async def _find_city(city: str, *, client) -> dict:
     city's size.
 
     Raises:
-        PlacesError: the lookup failed or found nothing.
+        CityNotFoundError: there is no such place.
+        PlacesError: the lookup failed.
     """
     # Only areas: a city, town or village first, then a state or a country.
     # Never a shop or a building, so "Newyork" isn't a shop in Tokyo.
@@ -277,7 +321,7 @@ async def _find_city(city: str, *, client) -> dict:
         if found:
             break
     if not found:
-        raise PlacesError(
+        raise CityNotFoundError(
             f'No place called "{city}" was found. Try a nearby larger city.'
         )
     first = found[0]

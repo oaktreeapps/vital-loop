@@ -42,6 +42,8 @@ from google.adk.agents.run_config import StreamingMode
 from google.adk.runners import InMemoryRunner
 from google.genai import types
 
+from catalogs import name_catalogs
+from catalogs import template_for_llm
 from places import resolve_places
 from places import search_care_places
 from screens import load_prompt
@@ -138,7 +140,10 @@ def build_instruction(flow: str) -> str:
         TEMPLATE_RULES,
     ]
     for route, screen in load_screens(flow).items():
-        parts.append(f'Template for "{route}":\n```json\n{screen}\n```')
+        # Without the ids of VitalLoop's own catalog: the server writes them
+        # on Gemini's reply (see catalogs.py).
+        template = template_for_llm(screen)
+        parts.append(f'Template for "{route}":\n```json\n{template}\n```')
     return "\n\n".join(parts)
 
 
@@ -355,9 +360,11 @@ def fill_screen(node):
 
     Unfilled "$ai" parts become their examples (use_examples), then every
     "$places" list is checked against the places a tool really found
-    (places.resolve_places). Returns a new value; [node] is not changed.
+    (places.resolve_places), and the components and calls of VitalLoop's own
+    catalog name it (catalogs.name_catalogs). Returns a new value; [node] is
+    not changed.
     """
-    return resolve_places(use_examples(node))
+    return name_catalogs(resolve_places(use_examples(node)))
 
 
 def use_examples(node):

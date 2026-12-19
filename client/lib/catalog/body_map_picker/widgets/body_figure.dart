@@ -15,8 +15,9 @@
 // Modified by Oaktreeapps in 2026.
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
+import 'package:material_ui/material_ui.dart';
+
 import '../../../models/body_map/body_map.dart';
 import '../../../models/body_map/ranked_region.dart';
 
