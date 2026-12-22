@@ -15,8 +15,8 @@
 // Widget tests for the pain flow: the body map (front and back), the pain
 // level wheel, and the shared notes and summary screens.
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:vitalloop/catalog/body_map_picker/widgets/body_figure.dart';
 import 'package:vitalloop/catalog/severity_input/widgets/severity_scale.dart';
 import 'package:vitalloop/flows/pain_flow.dart';

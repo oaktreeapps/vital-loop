@@ -14,10 +14,10 @@
 
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:logging/logging.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../core/router/app_routes.dart';
 import '../core/theme/app_colors.dart';
@@ -91,10 +91,10 @@ class _TrackingFlowScreenState extends State<TrackingFlowScreen> {
         widget.transportFor?.call(flow) ??
         BackendTransport(flowName: flow.name);
     _log.info(
-      'TrackingFlowScreen → GenUiSession (${flow.name} catalog, '
-      '${flow.catalog.components.length} components, ${transport.runtimeType})',
+      'TrackingFlowScreen → GenUiSession (${flow.name} catalogs, '
+      '${componentCount(flow.catalogs)} components, ${transport.runtimeType})',
     );
-    _session = GenUiSession(transport: transport, catalog: flow.catalog);
+    _session = GenUiSession(transport: transport, catalogs: flow.catalogs);
     _answers.clear();
     _actionsSub = _session.actions.listen(_onAction);
     _log.info('Kick off flow → sendMessage(start message)');
@@ -144,7 +144,8 @@ class _TrackingFlowScreenState extends State<TrackingFlowScreen> {
       // Over this screen's navigator, so it stays inside the app when the
       // app is embedded in a page (the showcase website's phone).
       useRootNavigator: false,
-      builder: (_) => CareCityDialog(initialCity: _careCity),
+      builder: (_) =>
+          CareCityDialog(initialCity: _careCity, checkCity: _session.checkCity),
     );
     if (!mounted || city == null) return;
     _careCity = city;

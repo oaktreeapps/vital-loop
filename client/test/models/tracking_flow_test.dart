@@ -36,9 +36,8 @@ void main() {
   });
 
   test('the entry has the flow, its line and its answers', () {
-    final HealthLogEntry entry = _flow(
-      describe: (a) => 'Level ${a['level']}',
-    ).entryFor('saveTestEntry', {'level': 5})!;
+    final HealthLogEntry entry = _flow(describe: (a) => 'Level ${a['level']}')
+        .entryFor('saveTestEntry', {'level': 5})!;
     expect(entry.flowName, 'test');
     expect(entry.category, 'Test');
     expect(entry.icon, 'check');

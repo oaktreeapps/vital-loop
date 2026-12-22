@@ -3,7 +3,7 @@
     "version": "1.0",
     "createSurface": {
       "surfaceId": "{{surfaceId}}",
-      "catalogId": "https://github.com/oaktreeapps/vital-loop/catalogs/v1_0/catalog.json",
+      "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
       "metadata": {
         "extensions": {
           "vitalloopTheme": {
@@ -80,6 +80,7 @@
         {
           "id": "tag_1",
           "component": "IconBadge",
+          "@catalogId": "https://github.com/oaktreeapps/vital-loop/catalogs/v1_0/catalog.json",
           "name": "{{tag1Icon}}",
           "label": "{{tag1Label}}",
           "color": "{{tag1Color}}",
@@ -88,6 +89,7 @@
         {
           "id": "tag_2",
           "component": "IconBadge",
+          "@catalogId": "https://github.com/oaktreeapps/vital-loop/catalogs/v1_0/catalog.json",
           "name": "{{tag2Icon}}",
           "label": "{{tag2Label}}",
           "color": "{{tag2Color}}",
@@ -139,6 +141,7 @@
           "variant": "caption",
           "text": {
             "@call": "formatString",
+            "catalogId": "https://github.com/oaktreeapps/vital-loop/catalogs/v1_0/catalog.json",
             "args": {
               "value": "${count(value:${/notes})} / 280"
             }
@@ -168,7 +171,7 @@
               }
             }
           },
-          "checks": [
+          "@checks": [
             {
               "condition": {
                 "@call": "regex",
@@ -203,6 +206,7 @@
           "component": "Text",
           "text": {
             "@call": "formatString",
+            "catalogId": "https://github.com/oaktreeapps/vital-loop/catalogs/v1_0/catalog.json",
             "args": {
               "value": "${pluralize(value:${count(value:${/notes})}, zero:'Save without notes', one:'Save entry', other:'Save entry')}"
             }

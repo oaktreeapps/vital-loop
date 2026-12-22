@@ -15,7 +15,8 @@
 // Modified by Oaktreeapps in 2026.
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+
 import '../../catalog/shared/data_binding.dart';
 import 'body_map.dart';
 

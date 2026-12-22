@@ -23,7 +23,7 @@ const String startMedicationFlowMessage =
 /// Medication: Medicine name → Dose & schedule → Notes → Save, then a
 /// summary.
 ///
-/// Uses genui's basic components plus [iconBadge]. The
+/// Uses the A2UI basic components plus [iconBadge]. The
 /// "saveMedicationEntry" action saves an entry like
 /// "Paracetamol · 2 tablets · 26 Sep, 1:33 PM".
 final TrackingFlow medicationFlow = TrackingFlow(

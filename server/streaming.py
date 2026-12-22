@@ -43,6 +43,8 @@ This file has three parts:
 import json
 import re
 
+from catalogs import BASIC_CATALOG_ID
+
 # Keys whose value is the id of one child component. A component is only
 # ready to show when every child it points at with these keys is ready too.
 _SINGLE_CHILD_KEYS = ("child", "entryPointChild", "contentChild")
@@ -50,15 +52,11 @@ _SINGLE_CHILD_KEYS = ("child", "entryPointChild", "contentChild")
 # The A2UI version of every message the server sends.
 A2UI_VERSION = "1.0"
 
-# The only catalog the app has: VitalLoop's own A2UI v1.0 catalog, with the
-# basic components and the app's custom ones (vitalLoopCatalogId in the app's
-# lib/catalog/vitalloop_catalog.dart). Every template uses it, but Gemini
-# sometimes shortens it (e.g. to ".../v1_0/catalog.json"), and the app can't
-# draw a surface whose catalog it doesn't know: A2UI v1.0 has no fallback
-# catalog. So every createSurface is sent with this id.
-CATALOG_ID = (
-    "https://github.com/oaktreeapps/vital-loop/catalogs/v1_0/catalog.json"
-)
+# Every screen is created with the A2UI v1.0 basic catalog (see catalogs.py).
+# Every template says so, but Gemini sometimes shortens the id (e.g. to
+# ".../v1_0/catalog.json"), and the app can't draw a surface whose catalog it
+# doesn't know: A2UI v1.0 has no fallback catalog. So every createSurface is
+# sent with BASIC_CATALOG_ID.
 
 
 # Part 1: reading JSON that is not finished yet.
@@ -498,8 +496,8 @@ def _find_surface_body(message: dict) -> tuple[str | None, dict | None]:
 def _with_surface_id(message: dict, surface_id: str) -> dict:
     """Returns a copy of [message] that uses [surface_id].
 
-    A createSurface also gets the app's catalog id (see CATALOG_ID). The
-    original message is not changed.
+    A createSurface also gets the basic catalog's id (see BASIC_CATALOG_ID).
+    The original message is not changed.
     """
     copy = {}
     for kind, body in message.items():
@@ -507,7 +505,7 @@ def _with_surface_id(message: dict, surface_id: str) -> dict:
             new_body = dict(body)
             new_body["surfaceId"] = surface_id
             if kind == "createSurface":
-                new_body["catalogId"] = CATALOG_ID
+                new_body["catalogId"] = BASIC_CATALOG_ID
             copy[kind] = new_body
         else:
             copy[kind] = body

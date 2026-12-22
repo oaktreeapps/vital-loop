@@ -15,8 +15,8 @@
 // Tests for the dashboard: the greeting follows the time of day, the catalog
 // button opens the catalog, and Start over clears the log after asking.
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:vitalloop/models/health_log.dart';
 import 'package:vitalloop/screens/catalog_screen.dart';
 import 'package:vitalloop/screens/dashboard_screen.dart';

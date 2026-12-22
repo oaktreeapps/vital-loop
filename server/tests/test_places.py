@@ -236,6 +236,28 @@ class ResolvePlacesTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(resolved[0]["value"]["places"][0]["id"], "a")
         self.assertIn("$places", message["value"]["places"])  # Not changed.
 
+    def test_a_list_without_the_marker_is_checked_too(self):
+        """Gemini often writes the list without "$places": same result."""
+        listed = [{"id": "invented", "name": "Fake"}, {"id": "a"}]
+        expected = places.resolve_places({"$places": listed})
+        self.assertEqual([p["name"] for p in expected], ["Place a"])
+
+        whole_model = {"path": "/", "value": {"places": listed, "x": [1]}}
+        self.assertEqual(
+            places.resolve_places(whole_model),
+            {"path": "/", "value": {"places": expected, "x": [1]}},
+        )
+        only_places = {"path": "/places", "value": listed}
+        self.assertEqual(
+            places.resolve_places(only_places),
+            {"path": "/places", "value": expected},
+        )
+
+    def test_a_components_path_to_the_places_stays(self):
+        """CareMap and CareList point at the places: nothing to check."""
+        component = {"component": "CareMap", "places": {"@path": "/places"}}
+        self.assertEqual(places.resolve_places(component), component)
+
     def test_an_unfilled_list_falls_back_to_no_places(self):
         """A "$ai" list left unfilled becomes its example, which is dropped:
         example places never reach the user."""

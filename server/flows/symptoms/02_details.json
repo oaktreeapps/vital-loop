@@ -3,7 +3,7 @@
     "version": "1.0",
     "createSurface": {
       "surfaceId": "symptoms_step_2_details",
-      "catalogId": "https://github.com/oaktreeapps/vital-loop/catalogs/v1_0/catalog.json",
+      "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
       "metadata": {
         "extensions": {
           "vitalloopTheme": {
@@ -89,6 +89,7 @@
         {
           "id": "symptoms_icon",
           "component": "IconBadge",
+          "@catalogId": "https://github.com/oaktreeapps/vital-loop/catalogs/v1_0/catalog.json",
           "name": "sick",
           "color": "#8A6420",
           "background": "#F5ECD2",
@@ -143,6 +144,7 @@
         {
           "id": "severity",
           "component": "SeverityInput",
+          "@catalogId": "https://github.com/oaktreeapps/vital-loop/catalogs/v1_0/catalog.json",
           "value": {
             "@path": "/severity"
           }
@@ -174,6 +176,7 @@
         {
           "id": "start_icon",
           "component": "IconBadge",
+          "@catalogId": "https://github.com/oaktreeapps/vital-loop/catalogs/v1_0/catalog.json",
           "name": "schedule",
           "color": "#8A5A2B",
           "background": "#F1EBE0",
@@ -225,7 +228,7 @@
               }
             }
           },
-          "checks": [
+          "@checks": [
             {
               "condition": {
                 "@call": "required",

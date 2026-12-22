@@ -14,7 +14,8 @@
 //
 // Modified by Oaktreeapps in 2026.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+
 import '../../../models/body_map/body_map.dart';
 
 /// Front / Back as one labelled control: the figure is symmetrical enough

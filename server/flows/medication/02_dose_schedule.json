@@ -3,7 +3,7 @@
     "version": "1.0",
     "createSurface": {
       "surfaceId": "medication_step_2_dose_schedule",
-      "catalogId": "https://github.com/oaktreeapps/vital-loop/catalogs/v1_0/catalog.json",
+      "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
       "metadata": {
         "extensions": {
           "vitalloopTheme": {
@@ -81,6 +81,7 @@
         {
           "id": "medicine_tag",
           "component": "IconBadge",
+          "@catalogId": "https://github.com/oaktreeapps/vital-loop/catalogs/v1_0/catalog.json",
           "name": "medication",
           "label": "{{medicineName}}",
           "color": "#3F4A8A",
@@ -118,6 +119,7 @@
         {
           "id": "about_icon",
           "component": "IconBadge",
+          "@catalogId": "https://github.com/oaktreeapps/vital-loop/catalogs/v1_0/catalog.json",
           "name": "medication",
           "color": "#3F4A8A",
           "background": "#E4E5F3",
@@ -138,6 +140,7 @@
             "args": {
               "value": {
                 "@call": "count",
+                "catalogId": "https://github.com/oaktreeapps/vital-loop/catalogs/v1_0/catalog.json",
                 "args": {
                   "value": {
                     "@path": "/descriptions/{{medicineName}}"
@@ -259,7 +262,7 @@
               }
             }
           },
-          "checks": [
+          "@checks": [
             {
               "condition": {
                 "@call": "required",

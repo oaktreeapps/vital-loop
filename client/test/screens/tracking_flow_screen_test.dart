@@ -15,8 +15,8 @@
 // Tests for the flow screen when something goes wrong: it says why, and
 // "Start over" tries again.
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:vitalloop/flows/nutrition_flow.dart';
 import 'package:vitalloop/screens/tracking_flow_screen.dart';
 

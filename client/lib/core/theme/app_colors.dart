@@ -12,7 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Every color the app uses, in one place.
 ///
@@ -148,3 +148,8 @@ abstract final class AppColors {
   /// The pin of the place picked on the care map or in its list.
   static const Color mapPinSelected = red;
 }
+
+/// The dimming behind a dialog or a bottom sheet: 54% black, the default of
+/// Flutter's own Material library, which the app keeps now that it uses
+/// `package:material_ui` (whose default is a lighter 32%).
+const Color modalBarrierColor = Colors.black54;

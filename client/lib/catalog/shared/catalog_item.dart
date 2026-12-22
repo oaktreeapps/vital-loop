@@ -14,8 +14,8 @@
 
 import 'package:a2ui_core/a2ui_core.dart';
 import 'package:a2ui_flutter/a2ui_flutter.dart';
-import 'package:flutter/material.dart';
 import 'package:json_schema_builder/json_schema_builder.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../services/transport.dart' show JsonMap;
 
@@ -61,6 +61,27 @@ class CatalogItemContext {
 /// Builds the widget for one component.
 typedef CatalogWidgetBuilder = Widget Function(CatalogItemContext itemContext);
 
+/// The name `allowedParents` uses for the surface itself: a component that
+/// lists it may be the root of a screen.
+const String surfaceParent = 'Surface';
+
+/// Where a full-width card of the app (a vitals input, the body map, the
+/// care map and list, the PDF report) may sit: at the root of a screen, or
+/// in a container that gives it the full width.
+///
+/// A Row or a Button is left out on purpose: there the card would get no
+/// width of its own. A screen that puts one there is rejected with the A2UI
+/// error `UNALLOWED_PARENT`, which the app reports to the agent, instead of
+/// being drawn broken.
+const List<String> fullWidthParents = [
+  surfaceParent,
+  'Column',
+  'List',
+  'Card',
+  'Tabs',
+  'Modal',
+];
+
 /// A component the JSON screens can use: its name, the schema of its
 /// properties, and the builder that turns them into a widget.
 ///
@@ -79,6 +100,8 @@ class CatalogItem {
     this.description,
     this.exampleData = const [],
     this.schemaIsComplete = false,
+    this.allowedParents,
+    this.allowedChildren,
   });
 
   /// The component's type name in the JSON, e.g. "IconBadge".
@@ -100,6 +123,18 @@ class CatalogItem {
 
   /// Whether [dataSchema] is already a full component schema.
   final bool schemaIsComplete;
+
+  /// The component types that may contain this one (A2UI v1.0
+  /// `allowedParents`), or `null` when any may. [surfaceParent] stands for
+  /// the root of a screen.
+  ///
+  /// The catalog tells the agent about it, and the renderer rejects a screen
+  /// that breaks it before any widget is built.
+  final List<String>? allowedParents;
+
+  /// The component types this one may contain (A2UI v1.0
+  /// `allowedChildren`), or `null` when it may contain any.
+  final List<String>? allowedChildren;
 
   /// The schema a component of this type must follow in an A2UI message.
   late final Schema componentSchema = schemaIsComplete
@@ -144,6 +179,8 @@ class CatalogItem {
   ComponentImplementation _implement(Schema schema) => ComponentImplementation(
     name: name,
     schema: schema,
+    allowedParents: allowedParents,
+    allowedChildren: allowedChildren,
     builder: (context, node, props, buildChild) {
       Widget build(BuildContext context) => widgetBuilder(
         CatalogItemContext(

@@ -3,7 +3,7 @@
     "version": "1.0",
     "createSurface": {
       "surfaceId": "vitals_summary",
-      "catalogId": "https://github.com/oaktreeapps/vital-loop/catalogs/v1_0/catalog.json",
+      "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
       "metadata": {
         "extensions": {
           "vitalloopTheme": {
@@ -41,6 +41,7 @@
         {
           "id": "done_icon",
           "component": "IconBadge",
+          "@catalogId": "https://github.com/oaktreeapps/vital-loop/catalogs/v1_0/catalog.json",
           "name": "check",
           "color": "#FFFFFF",
           "background": "#2C4A3E",
@@ -106,6 +107,7 @@
         {
           "id": "row_1_icon",
           "component": "IconBadge",
+          "@catalogId": "https://github.com/oaktreeapps/vital-loop/catalogs/v1_0/catalog.json",
           "name": "heartPulse",
           "color": "#A23E5A",
           "background": "#F3DFE4",
@@ -144,6 +146,7 @@
         {
           "id": "row_2_icon",
           "component": "IconBadge",
+          "@catalogId": "https://github.com/oaktreeapps/vital-loop/catalogs/v1_0/catalog.json",
           "name": "heart",
           "color": "#A14B3F",
           "background": "#F4E3DD",
@@ -182,6 +185,7 @@
         {
           "id": "row_3_icon",
           "component": "IconBadge",
+          "@catalogId": "https://github.com/oaktreeapps/vital-loop/catalogs/v1_0/catalog.json",
           "name": "thermometer",
           "color": "#8A6420",
           "background": "#F5ECD2",
@@ -220,6 +224,7 @@
         {
           "id": "row_4_icon",
           "component": "IconBadge",
+          "@catalogId": "https://github.com/oaktreeapps/vital-loop/catalogs/v1_0/catalog.json",
           "name": "bloodDrop",
           "color": "#3F4A8A",
           "background": "#E4E5F3",
@@ -258,6 +263,7 @@
         {
           "id": "row_5_icon",
           "component": "IconBadge",
+          "@catalogId": "https://github.com/oaktreeapps/vital-loop/catalogs/v1_0/catalog.json",
           "name": "schedule",
           "color": "#8A5A2B",
           "background": "#F1EBE0",

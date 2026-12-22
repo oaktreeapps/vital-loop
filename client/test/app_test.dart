@@ -15,8 +15,8 @@
 // Tests for the app's start: with a working key it opens on the dashboard,
 // which lists every flow.
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:vitalloop/main.dart';
 import 'package:vitalloop/screens/dashboard_screen.dart';
 
@@ -46,5 +46,19 @@ void main() {
       await tester.scrollUntilVisible(find.text(title), 200);
       expect(find.text(title), findsOneWidget);
     }
+  });
+
+  testWidgets('dialogs and sheets dim the screen with 54% black', (
+    tester,
+  ) async {
+    // package:material_ui would dim less (32%); the app keeps the look it
+    // had with Flutter's own Material library.
+    await tester.pumpWidget(VitalLoopApp(keySetup: WorkingKeySetup()));
+    await tester.pump();
+    final ThemeData theme = tester
+        .widget<MaterialApp>(find.byType(MaterialApp))
+        .theme!;
+    expect(theme.dialogTheme.barrierColor, Colors.black54);
+    expect(theme.bottomSheetTheme.modalBarrierColor, Colors.black54);
   });
 }

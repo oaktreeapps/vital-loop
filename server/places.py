@@ -92,6 +92,47 @@ class PlacesError(Exception):
     """A search failed. The message is shown to the user, through Gemini."""
 
 
+class CityNotFoundError(PlacesError):
+    """There is no city or area with the name the user typed."""
+
+
+# The cities check_city() found, by the name the user typed, newest last. The
+# search that follows uses them, so OpenStreetMap is asked only once.
+_MAX_CHECKED_CITIES = 100
+_checked_cities: OrderedDict[str, dict] = OrderedDict()
+
+
+async def check_city(city: str) -> dict:
+    """Says whether the care search knows [city], before searching there.
+
+    The app asks this while the user is still in the city dialog, so a typo
+    can be fixed right away (see functions.py). It looks the city up exactly
+    like the search does.
+
+    Returns:
+        {"found": True}, or {"found": False, "message": "<for the user>"}.
+
+    Raises:
+        PlacesError: the lookup itself failed, so nobody knows.
+    """
+    async with httpx.AsyncClient(timeout=TIMEOUT_SECONDS) as client:
+        return await _check_city(city, client=client)
+
+
+async def _check_city(city: str, *, client) -> dict:
+    """Does the work of check_city() with [client], for the tests."""
+    city = city.strip()
+    try:
+        area = await _find_city(city, client=client)
+    except CityNotFoundError as error:
+        return {"found": False, "message": str(error)}
+    _checked_cities[city] = area
+    _checked_cities.move_to_end(city)
+    while len(_checked_cities) > _MAX_CHECKED_CITIES:
+        _checked_cities.popitem(last=False)
+    return {"found": True}
+
+
 async def search_care_places(city: str, searches: list[str]) -> dict:
     """Finds hospitals, clinics, doctors and other care in or near a city.
 
@@ -141,7 +182,9 @@ async def find_care(city: str, searches: list[str], *, client, gemini) -> dict:
         "Nearby search: %d kind(s) of care near the given city", len(queries)
     )
 
-    area = await _find_city(city, client=client)
+    area = _checked_cities.get(city)
+    if area is None:
+        area = await _find_city(city, client=client)
     center = area["center"]
     max_km = area["radius_km"]
     kinds = " or ".join(queries)
@@ -175,6 +218,11 @@ def resolve_places(node):
     "reason". A place with an unknown id is dropped, so the screen never
     shows a place the LLM made up.
 
+    Gemini often leaves the "$places" key out and writes the list itself:
+    {"places": [...]}, or an updateDataModel of the path "/places". Those
+    lists are checked in the same way; without the facts, the app can't show
+    any of the places.
+
     A value {"$place": "<id>"} (e.g. the place the user picked, in the PDF
     report) becomes the search's facts for that one place. Without a known
     id (e.g. nothing was picked) the value is removed, key and all.
@@ -184,12 +232,17 @@ def resolve_places(node):
     if isinstance(node, dict):
         if list(node) == ["$places"]:
             return _checked_places(node["$places"])
+        at_places = node.get("path") == "/places"
         resolved = {}
         for key, value in node.items():
             if isinstance(value, dict) and list(value) == ["$place"]:
                 place = _found_place(value["$place"])
                 if place is not None:
                     resolved[key] = place
+                continue
+            is_places = key == "places" or (key == "value" and at_places)
+            if is_places and isinstance(value, list):
+                resolved[key] = _checked_places(value)
                 continue
             resolved[key] = resolve_places(value)
         return resolved
@@ -267,7 +320,8 @@ async def _find_city(city: str, *, client) -> dict:
     city's size.
 
     Raises:
-        PlacesError: the lookup failed or found nothing.
+        CityNotFoundError: there is no such place.
+        PlacesError: the lookup failed.
     """
     # Only areas: a city, town or village first, then a state or a country.
     # Never a shop or a building, so "Newyork" isn't a shop in Tokyo.
@@ -277,7 +331,7 @@ async def _find_city(city: str, *, client) -> dict:
         if found:
             break
     if not found:
-        raise PlacesError(
+        raise CityNotFoundError(
             f'No place called "{city}" was found. Try a nearby larger city.'
         )
     first = found[0]

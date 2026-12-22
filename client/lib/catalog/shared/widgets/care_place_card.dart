@@ -12,8 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../models/care_place.dart';
@@ -172,9 +172,8 @@ class _RatingChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final TextStyle? style = Theme.of(
-      context,
-    ).textTheme.bodySmall?.copyWith(fontSize: 12, color: AppColors.caption);
+    final TextStyle? style = Theme.of(context).textTheme.bodySmall
+        ?.copyWith(fontSize: 12, color: AppColors.caption);
     final String value = rating.toStringAsFixed(1);
     return Semantics(
       label:
@@ -251,11 +250,8 @@ class _ReasonQuote extends StatelessWidget {
         reason,
         softWrap: true,
         textWidthBasis: TextWidthBasis.parent,
-        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-          fontSize: 14,
-          height: 1.5,
-          color: AppColors.text,
-        ),
+        style: Theme.of(context).textTheme.bodyMedium
+            ?.copyWith(fontSize: 14, height: 1.5, color: AppColors.text),
       ),
     );
   }

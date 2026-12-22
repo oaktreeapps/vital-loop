@@ -29,6 +29,7 @@ import 'widgets/blood_pressure_card.dart';
 /// when the data model has no value yet.
 final CatalogItem bloodPressureInput = CatalogItem(
   name: 'BloodPressureInput',
+  allowedParents: fullWidthParents,
   dataSchema: S.object(
     description:
         'Blood pressure in mmHg: A custom catalog widget with systolic and '

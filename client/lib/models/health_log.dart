@@ -15,6 +15,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 import 'package:logging/logging.dart';
+
 import '../core/theme/app_colors.dart';
 import '../core/theme/surface_theme.dart';
 import '../core/utils/text_format.dart';

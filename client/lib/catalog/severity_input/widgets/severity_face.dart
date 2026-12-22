@@ -12,7 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A drawn face that matches a 1–10 [severity]: a smile at 1, a flat mouth
 /// around 5, a frown at 10, with frowning brows from 7.

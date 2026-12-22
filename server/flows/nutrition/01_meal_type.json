@@ -39,7 +39,7 @@
     "version": "1.0",
     "createSurface": {
       "surfaceId": "nutrition_step_1_meal_type",
-      "catalogId": "https://github.com/oaktreeapps/vital-loop/catalogs/v1_0/catalog.json",
+      "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
       "metadata": {
         "extensions": {
           "vitalloopTheme": {
@@ -168,6 +168,7 @@
         {
           "id": "tile_breakfast_icon",
           "component": "IconBadge",
+          "@catalogId": "https://github.com/oaktreeapps/vital-loop/catalogs/v1_0/catalog.json",
           "name": "sunrise",
           "color": "#C0662B",
           "background": "#FBE3D2",
@@ -215,6 +216,7 @@
         {
           "id": "tile_lunch_icon",
           "component": "IconBadge",
+          "@catalogId": "https://github.com/oaktreeapps/vital-loop/catalogs/v1_0/catalog.json",
           "name": "sun",
           "color": "#9A7A1C",
           "background": "#F5EDC4",
@@ -262,6 +264,7 @@
         {
           "id": "tile_dinner_icon",
           "component": "IconBadge",
+          "@catalogId": "https://github.com/oaktreeapps/vital-loop/catalogs/v1_0/catalog.json",
           "name": "moon",
           "color": "#3E4A8A",
           "background": "#E3E3F3",
@@ -309,6 +312,7 @@
         {
           "id": "tile_snack_icon",
           "component": "IconBadge",
+          "@catalogId": "https://github.com/oaktreeapps/vital-loop/catalogs/v1_0/catalog.json",
           "name": "cookie",
           "color": "#3F6B4A",
           "background": "#E2EDE1",
@@ -342,6 +346,7 @@
         {
           "id": "tip_icon",
           "component": "IconBadge",
+          "@catalogId": "https://github.com/oaktreeapps/vital-loop/catalogs/v1_0/catalog.json",
           "name": "lightbulb",
           "color": "#8A5A2B",
           "background": "#F4F0EA",

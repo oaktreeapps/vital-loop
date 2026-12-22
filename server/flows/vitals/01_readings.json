@@ -3,7 +3,7 @@
     "version": "1.0",
     "createSurface": {
       "surfaceId": "vitals_step_1_readings",
-      "catalogId": "https://github.com/oaktreeapps/vital-loop/catalogs/v1_0/catalog.json",
+      "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
       "metadata": {
         "extensions": {
           "vitalloopTheme": {
@@ -91,6 +91,7 @@
         {
           "id": "blood_pressure",
           "component": "BloodPressureInput",
+          "@catalogId": "https://github.com/oaktreeapps/vital-loop/catalogs/v1_0/catalog.json",
           "systolic": {
             "@path": "/systolic"
           },
@@ -101,6 +102,7 @@
         {
           "id": "heart_rate",
           "component": "HeartRateInput",
+          "@catalogId": "https://github.com/oaktreeapps/vital-loop/catalogs/v1_0/catalog.json",
           "value": {
             "@path": "/heartRate"
           }
@@ -108,6 +110,7 @@
         {
           "id": "temperature",
           "component": "TemperatureInput",
+          "@catalogId": "https://github.com/oaktreeapps/vital-loop/catalogs/v1_0/catalog.json",
           "value": {
             "@path": "/temperature"
           },
@@ -116,6 +119,7 @@
         {
           "id": "blood_sugar",
           "component": "BloodSugarInput",
+          "@catalogId": "https://github.com/oaktreeapps/vital-loop/catalogs/v1_0/catalog.json",
           "value": {
             "@path": "/bloodSugar"
           },
@@ -148,6 +152,7 @@
         {
           "id": "time_icon",
           "component": "IconBadge",
+          "@catalogId": "https://github.com/oaktreeapps/vital-loop/catalogs/v1_0/catalog.json",
           "name": "schedule",
           "color": "#8A5A2B",
           "background": "#F1EBE0",
@@ -211,7 +216,7 @@
               }
             }
           },
-          "checks": [
+          "@checks": [
             {
               "condition": {
                 "@call": "required",

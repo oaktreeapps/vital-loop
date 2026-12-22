@@ -15,8 +15,8 @@
 // Tests for the app's routes: opening screens by path, going back, and the
 // Gemini key check in front of every route.
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:vitalloop/core/router/app_routes.dart';
 import 'package:vitalloop/main.dart';
 import 'package:vitalloop/screens/catalog_screen.dart';

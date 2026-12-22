@@ -135,6 +135,31 @@ class NearbyCareFlowTest(unittest.TestCase):
         self.assertEqual(value["places"], [])
         self.assertNotIn("$places", json.dumps(sent))
 
+    def test_the_streamed_places_get_their_facts_without_the_marker(self):
+        """Gemini may leave "$places" out: the app still gets the facts."""
+        places._found_places.clear()
+        self.addCleanup(places._found_places.clear)
+        places._remember({"id": "a", "name": "Place a", "foundFor": "x"})
+        screen = json.loads(load_screens("daily_summary")["findNearbyCare"])
+        value = screen[1]["updateDataModel"]["value"]
+        value["places"] = [{"id": "a", "reason": "Fits."}, {"id": "invented"}]
+        counts = {}
+        streamer = ScreenStreamer(
+            rename=lambda surface_id: _next_surface_id(surface_id, counts),
+            fill=fill_screen,
+        )
+        reply = "```json\n" + json.dumps(screen) + "\n```"
+        sent = []
+        for end in range(40, len(reply) + 40, 40):
+            sent += streamer.feed(reply[:end])
+
+        data_models = [m for m in sent if "updateDataModel" in m]
+        self.assertEqual(len(data_models), 1)
+        self.assertEqual(
+            data_models[0]["updateDataModel"]["value"]["places"],
+            [{"id": "a", "name": "Place a", "reason": "Fits."}],
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

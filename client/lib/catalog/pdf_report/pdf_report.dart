@@ -36,6 +36,7 @@ import 'widgets/pdf_report_card.dart';
 /// is only built when a button is tapped.
 final CatalogItem pdfReport = CatalogItem(
   name: 'PdfReport',
+  allowedParents: fullWidthParents,
   dataSchema: S.object(
     description:
         'A shareable PDF report card: A custom catalog widget with the report '

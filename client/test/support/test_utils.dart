@@ -18,10 +18,10 @@
 
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:logging/logging.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:vitalloop/core/router/app_routes.dart';
 import 'package:vitalloop/main.dart';
 import 'package:vitalloop/models/health_log.dart';

@@ -14,7 +14,7 @@
 
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Formats JSON with two-space indents, for [JsonBlock].
 const JsonEncoder prettyJson = JsonEncoder.withIndent('  ');

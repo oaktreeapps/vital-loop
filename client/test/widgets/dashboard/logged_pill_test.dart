@@ -14,8 +14,8 @@
 
 // Tests for the dashboard's "logged" pill and count badge.
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:vitalloop/widgets/dashboard/count_badge.dart';
 import 'package:vitalloop/widgets/dashboard/logged_pill.dart';
 
